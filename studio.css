@@ -79,30 +79,11 @@ body{padding:0 0 88px}main{padding-top:65px}header{inset:auto 0 0;width:100%;pad
 #studio .feed{max-height:300px}
 @media(max-width:760px){#studio .feed{max-height:29vh}}
 
-/* Learner entry and session camera */
-body.locked{padding:0}
-.locked header,.locked main,.locked footer,#welcome[hidden],#dock[hidden],#mirrorFeed[hidden]{display:none}
-#welcome{display:grid;grid-template-columns:1.08fr 1fr;align-items:center;gap:clamp(30px,7vw,98px);min-height:100svh;max-width:1090px;margin:auto;padding:40px}
-.welcomeArt .logo{position:static;display:flex;margin:0 0 32px;padding:0}
-.welcomeArt h1{font-size:clamp(34px,4.2vw,53px);line-height:1.07;margin-bottom:26px}
-.welcomeArt em{font-style:normal;color:var(--green)}
-.welcomeArt p{margin-top:16px;text-align:center;font-size:14px}
-.teacher{position:relative;background:var(--grey);overflow:hidden;border-radius:28px}
-.teacher canvas{display:block;width:100%}
-.teacher span{position:absolute;left:16px;bottom:16px;padding:6px 14px;border-radius:12px;background:var(--bg);color:var(--text)}
-#loginBox{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;background:var(--panel);padding:clamp(20px,3vw,40px);border:1px solid var(--line);border-radius:28px;box-shadow:0 7px var(--edge)}
-#loginBox h2{font-size:32px;margin:0}
-.authTabs{display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-bottom:6px}
-#loginBox input:not([type=checkbox]){display:block;width:100%;font-size:16px;margin-top:6px;background:var(--bg);padding:14px}
-#loginBox label{font-size:14px}
+/* Camera and practice controls */
+#dock[hidden],#mirrorFeed[hidden]{display:none}
 .optIn{display:flex;align-items:center;gap:8px}
 .optIn input{accent-color:var(--green);width:18px;height:18px}
-#loginBox .wide,#loginBox .note{margin:0}
-#loginBox .minor{padding:4px}
-#loginError{color:var(--red)}
-#loginError:empty{display:none}
 #mirrorFeed{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;transform:scaleX(-1)}
-#logout{padding:6px;overflow-wrap:anywhere}
 #studio .guide #cam:has(.feed){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 #studio .guide #cam .feed{order:-3}
 #studio .guide #handFacing{order:-2}
@@ -110,15 +91,6 @@ body.locked{padding:0}
 #studio .guide #cam>button{padding:6px}
 #studio .guide #cam .cameraTools{margin:0}
 @media(max-width:760px){
- #welcome{display:block;padding:20px;max-width:500px}
- .welcomeArt .logo{margin-bottom:15px;font-size:25px}
- .welcomeArt{position:relative}
- .welcomeArt h1{font-size:clamp(20px,5.6vw,28px);margin:12px 0 22px}
- .welcomeArt p{display:none}
- .teacher{width:30%;position:absolute;right:0;bottom:0;border-radius:14px}
- .teacher span{display:none}
- #loginBox{gap:12px}
- #loginBox h2{font-size:26px}
  #studio:has(#trybox .feed) #film{max-height:30vh}
 }
 #studio .guide #cam .feed,#studio .guide #cam #handFacing,#studio .guide #cam #status,#studio .guide #cam progress,#studio .guide .cameraTools{grid-column:1/-1}

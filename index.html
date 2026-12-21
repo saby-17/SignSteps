@@ -1,23 +1,6 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SignSteps • 3D signing tutors</title>
 <link rel=stylesheet href=studio.css>
 <link rel=stylesheet media=print onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
-<body class=locked>
-<section id=welcome aria-label="SignSteps login">
- <div class=welcomeArt><div class=logo><i><b></b><b></b><b></b></i>SignSteps</div>
- <h1>Learn to sign.<br><em>One step at a time.</em></h1>
- <div class=teacher><canvas id=welcomeTutor width=660 height=440 aria-label="Maya demonstrating the ASL letter L"></canvas><span>ASL · L</span></div>
- <p>Indian Sign Language &nbsp; · &nbsp; American Sign Language</p></div>
- <form id=loginBox>
- <small>SignSteps &nbsp; / &nbsp; Learner profile</small><h2 id=welcomeTitle>Welcome back</h2>
- <div class=authTabs><button type=button id=loginTab class=active>Log in</button><button type=button id=createTab>Create profile</button></div>
- <label>Username<input id=learner name=username autocomplete=username required maxlength=40 placeholder="Your name"></label>
- <label>Password<input id=secret name=password type=password autocomplete=current-password required minlength=8 maxlength=128 placeholder="At least 8 characters"></label>
- <label class=optIn><input type=checkbox id=remember checked>Stay logged in on this browser</label><label class=optIn><input type=checkbox id=useCamera checked>Keep my camera on while I practise</label>
- <div id=loginError role=alert></div>
- <button class="primary wide" id=loginAction>Log in</button>
- <button type=button class="minor wide" id=guest>Continue as guest →</button>
- <p class=note>Profiles and progress stay in this browser. Guest opens your earlier progress. Camera video stays on this device.</p>
- </form>
-</section>
-<header><div class=logo><i><b></b><b></b><b></b></i>SignSteps</div><nav></nav><div id=mobile></div><div id=more hidden></div><div class=language><div id=soundTools></div><button id=toggleCam class=wide onclick="toggleDock()">Start camera</button><button class="minor wide" id=logout onclick="logout()">Log out</button><label>Language <select id=lang aria-label="Sign language"><option>ISL</option><option>ASL</option></select></label></div></header><div id=workspace><main></main><section id=dock aria-label="My camera" hidden><div class=bar><strong>My camera</strong></div><video id=mirrorFeed muted autoplay playsinline></video><div id=dockText role=status></div><button id=retryDock hidden onclick="toggleDock()">Retry camera</button><button id=offDock onclick="cameraOff()" aria-label="Stop camera">×</button></section></div><footer>SignSteps · Free practice · Saved in this browser</footer>
+<body>
+<header><div class=logo><i><b></b><b></b><b></b></i>SignSteps</div><nav></nav><div id=mobile></div><div id=more hidden></div><div class=language><div id=soundTools></div><button id=toggleCam class=wide onclick="toggleDock()">Start camera</button><label>Language <select id=lang aria-label="Sign language"><option>ISL</option><option>ASL</option></select></label></div></header><div id=workspace><main></main><section id=dock aria-label="My camera" hidden><div class=bar><strong>My camera</strong></div><video id=mirrorFeed muted autoplay playsinline></video><div id=dockText role=status></div><button id=retryDock hidden onclick="toggleDock()">Retry camera</button><button id=offDock onclick="cameraOff()" aria-label="Stop camera">×</button></section></div><footer>SignSteps · Free practice · Saved in this browser</footer>
 <script src=data.js></script><script src=alphabet.js></script><script src=india.js></script><script src=course.js></script><script src=model.js></script><script src=studio.js></script><script src=live.js></script><script src=conversation.js></script><script src=directory.js></script><script src=movement.js></script><script src=translator.js></script><script src=app.js></script></body></html>

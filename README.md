@@ -12,7 +12,7 @@ Run `node play.cjs`, `node hands.cjs`, `node movement.cjs` and `node translator.
 
 ## Using the app
 
-- Choose Create profile on the first visit or Log in on subsequent visits. A local profile uses a salted password-derived storage key. This is a convenience switch for learners sharing one browser. Progress itself is readable in browser storage. There is no server account, password recovery or cross-device sync. Use a unique password and export backups before clearing browser data. Guest opens earlier progress under steps1.
+- SignSteps opens directly on Learn. Progress is saved locally. Previously active saves continue automatically. Resources → Previous progress can reopen an older named save on the same browser.
 - Leave the camera option selected to keep a preview across screens. A supported lesson starts feedback when opened. Stop camera, hiding the page or logging out releases the camera. Hand detection only runs during a practice or translation session.
 - Hand close-up freezes the current shape and frames both hands where needed. Return to Show tutor for the complete motion. Static matches require multiple frames spanning at least 320 ms in practice and 240 ms in the translator. Movement checks still require the relevant trajectory.
 
@@ -24,7 +24,7 @@ Run `node play.cjs`, `node hands.cjs`, `node movement.cjs` and `node translator.
 
 ## Continuing a course
 
-Signed-in profiles can stay active in this browser until Log out. Camera permission is separate. On automatic return the camera stays off until requested. Use the same URL, browser and device. The Vercel and ChatGPT copies have separate storage. Use Resources to move a progress backup between them.
+The camera stays off until you start it. Use the same URL, browser and device. The Vercel and ChatGPT copies have separate storage. Use Resources to move a progress backup between them.
 
 The Continue card remembers your current item. The read test saves on the fifth graded answer. Scoring at least 4/5 opens the next chapter, with practice ticks kept separately. Conversation chapters are also available immediately. ASL sequences combine known signs and fingerspelling. ISL word and sentence exercises use fingerspelling with links to the official ISL dictionary by letter. These English-order drills do not model sign-language grammar.
 
@@ -32,11 +32,11 @@ Use Live play → Sign with AI for camera or typed turns. Supported browsers can
 
 ## Rewards and live feedback
 
-The first practice each local day earns 3 diamonds and maintains the profile streak. Each live lesson or completed live scene earns 1 more diamond the first time, keyed by language, chapter and item. Repeating a lesson on a later day can earn the daily bonus again. The balance includes earned chests and stays available for future use. No real money is involved.
+The first practice each local day earns 3 diamonds and maintains the practice streak. Each live lesson or completed live scene earns 1 more diamond the first time, keyed by language, chapter and item. Repeating a lesson on a later day can earn the daily bonus again. The balance includes earned chests and stays available for future use. No real money is involved.
 
 Supported signs receive automatic feedback. Other lessons check framing, hand count and finger cues, with a comparison step per character. These are recorded as self-checks, not automatic passes. Live Play also includes four prompted three-turn conversations.
 
-Auto mode combines the supported signs and experimental ASL letter predictions. Choose between ambiguous matches like V and 2. Teach me a sign stores a short, sampled hand pattern and its label on this device per profile and language. These personal examples are separate from progress backups and can be removed individually. Only teach gestures you want saved. Position relative to the face, meaning and grammar cannot be inferred from a hand pattern alone. Similar gestures may be confused.
+Auto mode combines the supported signs and experimental ASL letter predictions. Choose between ambiguous matches like V and 2. Teach me a sign stores a short, sampled hand pattern and its label on this device per save and language. These personal examples are separate from progress backups and can be removed individually. Only teach gestures you want saved. Position relative to the face, meaning and grammar cannot be inferred from a hand pattern alone. Similar gestures may be confused.
 
 ## Motion engineering notes
 
