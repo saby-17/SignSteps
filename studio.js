@@ -299,7 +299,7 @@ function soloGuide(a,k,isl,face,w,h){
 function lessonGuide(hands,w,h,k,face){
  if(shapeFor(k))return shapeGuide(hands,w,h,shapeFor(k))
  const isl=db.lang==='ISL',two=isl&&pairedISL.includes(k)
- if(hands.length!==(two?2:1))return two?'Show both hands together.':'Show one hand.'
+ if(hands.length!==(two?2:1))return two?(hands.length?'One hand visible. Move back or turn your phone sideways.':'Show both hands together.'):'Show one hand.'
  if(hands.some(a=>a.length!==21||a.some(p=>!Number.isFinite(p.x+p.y)||Math.min(p.x,p.y,1-p.x,1-p.y)<.012)))return 'Fit your wrists and fingertips inside the frame.'
  const palms=hands.map(p=>palmFeatures(p,w,h)),[a,b]=palms
  if(palms.some(p=>p.size<h*.075))return 'Move a little closer.'

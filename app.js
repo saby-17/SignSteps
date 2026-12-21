@@ -80,6 +80,8 @@ if(id!==token)return
 {
  const stage=document.createElement('div');stage.className='feed'
  c.before(stage);stage.append(v,c)
+ v.onresize=()=>fitFeed(v,c,stage)
+ v.onresize()
  if(!mask){
   v.className='visiblePreview'
   c.hidden=true
@@ -183,8 +185,17 @@ appReady=true
 show(typeof location!=='undefined'&&location.hash==='#translator'?7:0)
 if(typeof document.createElement==='function')soundTools()
 
+ // Fit the full sensor frame and overlay together, including phone rotation.
+ function fitFeed(v,c,stage){
+  if(!v.videoWidth||!v.videoHeight)return
+  stage.style.aspectRatio=v.videoWidth+' / '+v.videoHeight
+  const scale=Math.min(480/v.videoWidth,360/v.videoHeight)
+  c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale)
+  c.latest=null
+ }
+
 function paintHands(ctx,hands,w,h,msg){
-for(let hand of hands){let ps=hand.map(p=>[240+(.5-p.x)*w,180+(p.y-.5)*h]);ctx.lineCap='round';ctx.lineWidth=9;ctx.strokeStyle=msg.dataset.state==='hold'?'#21da97':msg.dataset.state==='adjust'?'#ffb43e':'#7cc9ff'
+for(let hand of hands){let ps=hand.map(p=>[(1-p.x)*ctx.canvas.width,p.y*ctx.canvas.height]);ctx.lineCap='round';ctx.lineWidth=9;ctx.strokeStyle=msg.dataset.state==='hold'?'#21da97':msg.dataset.state==='adjust'?'#ffb43e':'#7cc9ff'
 for(let path of [[0,1,2,3,4],[0,5,6,7,8],[5,9,10,11,12],[9,13,14,15,16],[13,17,18,19,20],[17,0]]){ctx.beginPath();for(let i of path)ctx.lineTo(...ps[i]);ctx.stroke()}
 ctx.fillStyle='white';for(let p of ps){ctx.beginPath();ctx.arc(...p,4,0,7);ctx.fill()}}
 }
@@ -258,9 +269,15 @@ function openDock(){
  if(opening)return opening
  const id=++dockId
  $('#dock').hidden=false;$('#retryDock').hidden=true;$('#mirrorFeed').hidden=true;$('#dockText').textContent='Opening camera…';$('#toggleCam').textContent='Stop camera'
- opening=Promise.resolve().then(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:false})).then(s=>{
+ opening=Promise.resolve().then(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:'user',resizeMode:{ideal:'none'},width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:false})).then(s=>{
   if(dockId!==id||document.hidden){s.getTracks().forEach(t=>t.stop());return null}
   pinned=s
+  const track=s.getVideoTracks()[0]
+  // Some front cameras expose a wider setting without an extra permission.
+  try{
+   const min=track.getCapabilities?.().zoom?.min
+   if(Number.isFinite(min)&&min<track.getSettings().zoom)track.applyConstraints({...track.getConstraints(),advanced:[{zoom:min}]}).catch(()=>{})
+  }catch{}
   const v=$('#mirrorFeed');v.srcObject=s;v.play().catch(()=>{})
   setPrivacy(privateView)
   s.getVideoTracks()[0].addEventListener('ended',()=>{

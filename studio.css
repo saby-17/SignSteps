@@ -66,24 +66,30 @@ body{padding:0 0 88px}main{padding-top:65px}header{inset:auto 0 0;width:100%;pad
 #miniText{display:none}
 @media(max-width:899px){.translateGrid{scroll-margin-top:60px}#miniText:not(:empty){display:block;color:var(--green);font-size:20px;overflow-wrap:anywhere;padding:6px}}
 
-.feed{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:14px;background:var(--edge);max-height:360px}
+.feed{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;border-radius:14px;background:var(--edge);max-height:64svh}
 .feed video.visiblePreview,.translateGrid .feed canvas{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;margin:0;background:transparent}
 .feed video.visiblePreview{transform:scaleX(-1)}
-@media(max-width:899px){.feed{max-height:28vh}}
+@media(max-width:899px){
+ #cam:has(.feed){padding-inline:4px}
+ .feed{border-radius:10px}
+ .cameraTools{flex-wrap:wrap}
+}
+@media(orientation:landscape) and (max-height:540px){
+ .feed{max-height:78svh}
+}
 .feed canvas[hidden]{display:none!important}
 .feed canvas:not([hidden]){position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain;background:transparent;margin:0}
 .feed.unmirrored video.visiblePreview{transform:none}
 .feed.unmirrored canvas{transform:scaleX(-1)}
 .cameraTools{display:flex;gap:8px;margin:8px 0;justify-content:center}
 #handFacing,.palmGuide{text-align:center;color:var(--gold);font-size:14px;font-weight:800;margin:6px 0}
-#studio .feed{max-height:300px}
-@media(max-width:760px){#studio .feed{max-height:29vh}}
+
 
 /* Camera and practice controls */
 #dock[hidden],#mirrorFeed[hidden]{display:none}
 .optIn{display:flex;align-items:center;gap:8px}
 .optIn input{accent-color:var(--green);width:18px;height:18px}
-#mirrorFeed{width:100%;display:block;aspect-ratio:4/3;object-fit:contain;transform:scaleX(-1)}
+#mirrorFeed{width:100%;display:block;height:auto;max-height:64svh;object-fit:contain;transform:scaleX(-1)}
 #studio .guide #cam:has(.feed){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 #studio .guide #cam .feed{order:-3}
 #studio .guide #handFacing{order:-2}
@@ -130,7 +136,7 @@ summary{cursor:pointer;color:var(--blue)}
 #offDock{position:absolute;right:10px;top:8px;padding:0;width:34px;height:34px;box-shadow:none;font-size:20px}
 #retryDock{margin-top:10px}
 #workspace:has(#cam video) #dock{display:none}
-#studio .guide .feed,.translateGrid .feed{max-height:none}
+
 .startPreview{margin-bottom:18px;color:var(--blue)}
 #dock:not([hidden])+.startPreview{display:none}
 #studio:has(#trybox) .guide .lessonNext{margin-bottom:12px}

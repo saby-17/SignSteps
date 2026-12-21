@@ -47,3 +47,19 @@ function boot(){
  console.log('Camera placement checks passed')
  console.log('Direct entry, reload, final answer persistence, previous progress, language isolation and guided chat passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
+
+// Video, markers and the mirrored feed must share the same frame after rotation.
+const preview=boot()
+for(const [width,height] of [[480,640],[640,480],[720,1280],[1280,720]]){
+ const stage=preview.el('stage'),canvas=preview.el('canvas')
+ preview.run('fitFeed({videoWidth:'+width+',videoHeight:'+height+'},$("canvas"),$("stage"))')
+ assert.equal(stage.style.aspectRatio,width+' / '+height)
+ assert(Math.abs(canvas.width/canvas.height-width/height)<.005)
+ const dots=[]
+ preview.el('ctx').canvas=canvas
+ Object.assign(preview.el('ctx'),{beginPath(){},lineTo(){},stroke(){},fill(){},arc(x,y){dots.push([x,y])}})
+ preview.run('paintHands($("ctx"),[Array(21).fill({x:.25,y:.6})],480,360,$("status"))')
+ assert.equal(dots[0][0],canvas.width*.75)
+ assert.equal(dots[0][1],canvas.height*.6)
+}
+console.log('Portrait and landscape camera ratios and marker placement passed')
