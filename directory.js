@@ -5,7 +5,7 @@ function directoryData(){
  const entries=new Map()
  const add=(x,i,title)=>{
   const word=label(x),key=markKey(i,x)
-  if(!entries.has(x))entries.set(x,{word,x,i,chapter:title,group:/^\d/.test(word)?'#':word[0].toUpperCase(),kind:x.length===1?'Single sign':/^\d+$/.test(x)?'Digit sequence':'Fingerspelled',...signInfo(x),done:false})
+  if(!entries.has(x))entries.set(x,{word,x,i,chapter:title,group:/^\d/.test(word)?'#':word[0].toUpperCase(),kind:/^\d{2,}$/.test(x)?'Digit sequence':kindOf(x),...signInfo(x),done:false})
   if(record().done[key])entries.get(x).done=true
  }
  chapters().forEach(([title,_,list],i)=>list.forEach(x=>add(x,i,title)))
@@ -18,7 +18,7 @@ function rememberDirectory(){
 function directory(){
  dirMode='All';lastLetter=''
  try{const [mode,k]=JSON.parse(localStorage.getItem('directory-'+db.lang)||'[]');if(filters.includes(mode))dirMode=mode;if(['#',...alphabet].includes(k))lastLetter=k}catch{}
- main.innerHTML=`<small>${course()}</small><h1>Sign directory</h1><input id=search type=search aria-label="Search signs" placeholder="Search words, letters or digits" value="${esc(dirSearch)}"><div id=filters class=buttons></div><div id=az></div><div id=entries></div>`
+ main.innerHTML=`<small>${course()}</small><h1>Sign directory</h1>${islLink()+officialIndex()}<input id=search type=search aria-label="Search signs" placeholder="Search words, letters or digits" value="${esc(dirSearch)}"><div id=filters class=buttons></div><div id=az></div><div id=entries></div>`
  $('#search').oninput=e=>{dirSearch=e.target.value;lastLetter='';listDirectory()}
  listDirectory()
  if(lastLetter&&document.getElementById('group-'+lastLetter))jumpLetter(lastLetter)
@@ -57,6 +57,6 @@ function openEntry(x){
  chapter=e.i===90?record().last:e.i
  playWord(x)
  studioPanel(`<small>${e.chapter} · ${e.kind}</small><h1>${e.word}</h1>${x.length>1?tiles(x):''}${explanation(x).map((v,i)=>'<div class=point><b>'+(i+1)+'</b>'+v+'</div>').join('')}${directoryNext(x)}<div id=trybox></div>`,'Directory')
- practiceOptions();autoCoach()
- $('#below').innerHTML=btn('← Directory','show(6)')+' '+btn('Replay','playWord(sequence)')+(e.i===90?'':btn('Open lesson','enter(chapter,sequence)'))
+ practiceOptions();autoCoach();voice(label(x))
+ $('#below').innerHTML=officialIndex(e.word)+btn('← Directory','show(6)')+' '+btn('Replay','playWord(sequence)')+(e.i===90?'':btn('Open lesson','enter(chapter,sequence)'))
 }

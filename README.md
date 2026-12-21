@@ -19,8 +19,24 @@ Run `node play.cjs`, `node hands.cjs`, `node movement.cjs` and `node translator.
 - Learn opens the path. Clear a chapter by practising every item and scoring at least 4 of 5. Practice nodes repeat a quiz. Each eligible chest can be claimed once. A leaderboard unlocks a preview only. Hearts reset daily and never block access.
 - Directory is also a practice shortcut. Words labelled Fingerspelled are sequences of letters. A moving letter inside a sequence needs separate practice. Use the individual J or Z entry for scoring.
 - Sign together supports a small set of prompted exchanges. It is a rule-based exercise with signed responses, not an open-ended interpreter. ISL call examples are experimental, with provisional references below. The chapter list excludes entries without a lesson reference.
-- The camera needs permission and internet access for the MediaPipe runtime and models. Live mirror hides tracking dots by default. Use Show dots to inspect tracking, Unmirror to compare orientation and Hold pose to pause the tutor. Palm direction is an estimate. Hand points mode hides the live image but still processes the camera locally. No video or landmark data is sent or saved. Close the camera to clear its short buffer. Progress uses steps1 on this browser. Use Resources to export and restore JSON.
+- The camera needs permission and internet access for the MediaPipe runtime and models. Live mirror hides tracking dots by default. Use Show dots to inspect tracking, Unmirror to compare orientation and Hold pose to pause the tutor. Palm direction is an estimate. Hand points mode hides the live image but still processes the camera locally. No camera data is uploaded. Only explicitly taught patterns are saved. Close the camera to clear its short buffer. Progress uses steps1 on this browser. Use Resources to export and restore JSON.
 - Source archive uses local ONNX Runtime Web. The public deployment loads its pinned runtime from jsDelivr. The ONNX model is local to both versions.
+
+## Continuing a course
+
+Signed-in profiles can stay active in this browser until Log out. Camera permission is separate. On automatic return the camera stays off until requested. Use the same URL, browser and device. The Vercel and ChatGPT copies have separate storage. Use Resources to move a progress backup between them.
+
+The Continue card remembers your current item. The read test saves on the fifth graded answer. Scoring at least 4/5 opens the next chapter, with practice ticks kept separately. Conversation chapters are also available immediately. ASL sequences combine known signs and fingerspelling. ISL word and sentence exercises use fingerspelling with links to the official ISL dictionary by letter. These English-order drills do not model sign-language grammar.
+
+Use Live play → Sign with AI for camera or typed turns. Supported browsers can run the on-device LanguageModel API with a browser-managed download. Otherwise guided responses are used. Camera interpretation still uses the same limited recognition system as the translator. Voice uses device speech synthesis. Listen plays once and Music generates soft tones locally.
+
+## Rewards and live feedback
+
+The first practice each local day earns 3 diamonds and maintains the profile streak. Each live lesson or completed live scene earns 1 more diamond the first time, keyed by language, chapter and item. Repeating a lesson on a later day can earn the daily bonus again. The balance includes earned chests and stays available for future use. No real money is involved.
+
+Supported signs receive automatic feedback. Other lessons check framing, hand count and finger cues, with a comparison step per character. These are recorded as self-checks, not automatic passes. Live Play also includes four prompted three-turn conversations.
+
+Auto mode combines the supported signs and experimental ASL letter predictions. Choose between ambiguous matches like V and 2. Teach me a sign stores a short, sampled hand pattern and its label on this device per profile and language. These personal examples are separate from progress backups and can be removed individually. Only teach gestures you want saved. Position relative to the face, meaning and grammar cannot be inferred from a hand pattern alone. Similar gestures may be confused.
 
 ## Motion engineering notes
 

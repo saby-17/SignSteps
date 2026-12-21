@@ -1,0 +1,29 @@
+const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
+const data=new Map()
+function boot(){
+ const els={},el=k=>els[k]??={style:{},setAttribute(){},dataset:{},classList:{toggle(){},remove(){},add(){}},addEventListener(){},remove(){},insertAdjacentHTML(){},getContext(){return {createImageData:()=>({data:new Uint8ClampedArray(0)}),clearRect(){},putImageData(){}}},width:0,height:0,scrollIntoView(){},value:''}
+ const document={querySelector:el,querySelectorAll:()=>[],addEventListener(){},body:{classList:{remove(){}},append(){}},createElement(){return {setAttribute(){},remove(){}}}}
+ const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
+ el('#remember').checked=true
+ const context=vm.createContext({document,localStorage,location:{hash:'',reload(){}},window:el('window'),crypto:require('node:crypto').webcrypto,TextEncoder,btoa,performance,setTimeout:()=>0,clearTimeout,clearInterval,scrollTo(){},requestAnimationFrame(){},cancelAnimationFrame(){}})
+ const run=code=>vm.runInContext(code,context)
+ run(['data','alphabet','india','course','model','studio','live','conversation','directory','movement','translator','app'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n'))
+ async function login(){el('#learner').value='Tester';el('#secret').value='example1234';await el('#loginBox').onsubmit({preventDefault(){}});assert(run('appReady'))}
+ return {el,run,login}
+}
+;(async()=>{
+ let a=boot();a.el('#createTab').onclick();await a.login()
+ a.run("enter(0,'H')")
+ a=boot();assert(a.run('appReady'));assert.equal(a.run('continuation().x'),'H')
+ a.run("mode='read';show(1);for(let j=0;j<5;j++){$('#guess').value=label(answerWord);grade({preventDefault(){}});if(j<4)nextRound()}")
+ a=boot();assert.equal(a.run('record().scores[0]'),5);assert.equal(a.run('continuation().i'),1)
+ a.run('logout()');a=boot();assert(!a.run('appReady'));await a.login()
+ assert.equal(a.run('continuation().i'),1);assert.equal(a.run('stats(0).n'),0)
+ a.run("lang.value='ISL';lang.onchange()");assert.equal(a.run('continuation().i'),0)
+ assert(a.run("directoryData().some(e=>e.word==='GOOD MORNING')"))
+ a.run("lang.value='ASL';lang.onchange()");assert.equal(a.run('continuation().i'),1)
+ a.run("startChat();$('#chatInput').value='Hello'");await a.run('sendChat()')
+ assert.equal(a.run('chat.turns'),1);assert.equal(a.run('sequence[0]'),'+')
+ a.run('show(0)');assert.equal(a.run('chat'),null)
+ console.log('Profiles, reload, final answer persistence, logout, language isolation and guided chat passed')
+})().catch(e=>{console.error(e);process.exitCode=1})

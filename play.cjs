@@ -28,7 +28,7 @@ for(let lang of ['ASL','ISL']){
  }
  let count=0
  for(let [i,c] of chapters().entries()){
-  for(let x of c[2]){enter(i,x);assert(explanation(x));count++;cameraMenu();assert(el('#trybox').innerHTML.includes('Live mirror'))}
+  for(let x of c[2]){enter(i,x);assert(explanation(x));assert(reviewControls().includes('💎'));count++;cameraMenu();assert(el('#trybox').innerHTML.includes('Live mirror'))}
   mode='read';quiz()
   for(let k=0;k<5;k++){el('#guess').value=label(answerWord);grade({preventDefault(){}});assert(el('#task').innerHTML.includes('Correct!'));nextRound()}
   assert.equal(record().scores[i],5)
@@ -70,4 +70,27 @@ for(let lang of ['ASL','ISL']){
  assert.equal(record().liveStars,19);assert(dailyMission().done)
  console.log(lang,'live scenes passed')
 }
+
+let today=22000
+localDay=()=>today
+db=newLearner();initPath()
+assert.equal(award('0-A'),4);assert.equal(award('0-A'),0);assert.equal(db.streak,1)
+db.lang='ISL';assert.equal(award('0-A'),1);assert.equal(diamonds(),5)
+today++;assert.equal(award('0-A'),3);assert.equal(db.streak,2)
+today+=2;initPath();assert.equal(db.streak,0);assert.equal(award(),3);assert.equal(db.streak,1)
+assert.equal(diamonds(),11)
+for(const lang of ['ASL','ISL']){
+ db.lang=lang
+ for(let i=0;i<talks.length;i++){
+  live={story:i,kind:3,history:[],ready:true}
+  assert.equal(storyAnswer('5',1),false)
+  for(const [demo,choices] of talks[i].turns){
+   assert(choices.includes(demo));storyAnswer(demo,2)
+  }
+  assert.equal(live.phase,'done')
+  assert.equal(award('call-'+i),0)
+ }
+}
+assert.equal(diamonds(),19)
+console.log('Daily streaks, diamond deduplication and guided conversations passed')
 `)

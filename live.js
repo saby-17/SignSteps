@@ -17,8 +17,11 @@ function lobby(){
  playWord(db.lang==='ASL'?'+':'5')
  const path=record(),today=dailyMission()
  studioPanel(`<small>Live practice · ${db.lang}</small><h1>Take turns</h1>
- ${btn("Start a sign conversation","openCall()","primary wide")}<div class=scenario>Today · ${scenes[today.kind]} ${today.done?'✓ +5 ★ earned':today.kind===2?'· Finish round 3 for +5 ★':'· Finish for +5 ★'}</div><p>Choose a scene. Your tutor signs the options. Reply with one hand and hold for a second.</p>
+ ${btn('Sign with AI','startChat()','primary wide')}<p class=note>Chat using your camera or keyboard. Uses browser AI where available, otherwise guided replies.</p>
+ ${btn("Start a sign conversation","openCall()","primary wide")}<div class=scenario>Today · ${scenes[today.kind]} ${today.done?'✓ +5 ★ earned':today.kind===2?'· Finish round 3 for +5 ★':'· Finish for +5 ★'}</div><p>Choose a scene. Your tutor signs the options. Reply with one hand and hold briefly.</p>
  ${scenes.map((name,i)=>btn('<strong>'+name+'</strong><br>'+['Choose a drink and build your order','Book a trip and find your seat','Copy a growing sequence · best '+(path.ladder||0)][i],'beginLive('+i+')','wide scene')).join('')}
+ <h2>Conversation practice</h2><p>Use signs and numbers to complete three turns. Each new conversation earns 1 💎.</p>
+ ${talks.map((t,i)=>btn(t.name,'openCall('+i+')','wide scene')).join('')}
  <p class=muted>${path.chats||0} scenes finished · ${path.liveStars||0} ★ earned</p>
  <p class=note>Guided turns with written prompts. Camera checks selected finger shapes only. Video stays on your device.</p>`,'Live studio')
 }
@@ -123,7 +126,7 @@ function liveCheck(h,w,height,msg,now=performance.now()){
 }
 function endLive(){
  let a=live,p=record(),[x,y,z]=a.answers,game=a.kind===2
- stop();award();a.phase='done';p.chats=(p.chats||0)+1
+ stop();award('scene-'+a.kind);a.phase='done';p.chats=(p.chats||0)+1
  if(!game)rewardMission(a)
  if(!game)p.liveStars=(p.liveStars||0)+a.score
  save()

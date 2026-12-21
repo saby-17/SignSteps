@@ -35,7 +35,9 @@ const movement=(()=>{
    if(key!==generation)return
    const scores=out.letters.data
    const mean=indices=>indices.reduce((sum,i)=>sum+scores.reduce((a,v,j)=>a+(j%26===i?v:0),0),0)/batch.length
-   hints={time,J:mean([8,9]),Z:mean([3,25])}
+   const average=Array.from({length:26},(_,i)=>mean([i]))
+   const best=Math.max(...average)
+   hints={time,J:mean([8,9]),Z:mean([3,25]),letter:best>=.91?String.fromCharCode(65+average.indexOf(best)):null}
   }catch{state='fallback';session=null}finally{pending=false}
  }
  async function load(){
@@ -119,18 +121,18 @@ const movement=(()=>{
  }
  register('HELLO',list=>byFace(list,false))
  register('EAT',list=>byFace(list,true))
- return {register,push,result:()=>last,reset,load,has:name=>registry.has(name),get state(){return state}}
+ return {register,push,letter:now=>now-hints.time<260?hints.letter:null,result:()=>last,reset,load,has:name=>registry.has(name),get state(){return state}}
 })()
 if(typeof module!=='undefined')module.exports=movement
 function motionLesson(){return view!==5&&sequence.length===1&&moving(sequence)}
 function canMove(){return motionLesson()&&movement.has(label(sequence))}
 function motionHint(){
- return !canMove()?'Watch and copy · No automatic movement score.':'Trace the movement in one smooth action. Match threshold 70%.'
+ return !canMove()?'Watch and copy · live framing, self-checked movement.':'Trace the movement in one smooth action. Match threshold 70%.'
 }
 function motionCoach(hands,msg){
  const target=label(sequence),r=movement.result(),bar=$('#confidence')
  if(!canMove()||movement.state==='fallback'&&'JZ'.includes(target)||'+^'.includes(sequence)&&!faceFinder){
-  msg.textContent='Watch and copy · movement check unavailable.';return false
+  return guideReview(hands,480,360,msg,true)
  }
  if(movement.state==='loading'&&'JZ'.includes(target)){msg.textContent='Loading ASL letter model…';return false}
  const score=r?.label===target?r.confidence:0

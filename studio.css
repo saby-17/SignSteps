@@ -146,3 +146,26 @@ body.locked{padding:0}
  #studio:has(#trybox .feed) .room .controls{gap:6px}
  #studio:has(#trybox .feed) .room .controls button{padding:7px;font-size:10px}
 }
+#prize{position:fixed;top:12px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;z-index:35;background:var(--sky);color:var(--text);padding:13px 18px;border-radius:18px;border:2px solid var(--blue);box-shadow:0 5px var(--edge);pointer-events:none}
+.liveReward,.wallet b{color:var(--gold);margin:8px 0}
+.wallet{background:linear-gradient(135deg,var(--panel),var(--sky))}
+#compareStep[hidden]{display:none}
+.teach,details,#choices:not(:empty){margin:16px 0;padding:14px;border-radius:15px;background:var(--bg)}
+.teach p{font-size:14px}
+.teach input{min-width:0;flex:1 1 140px}
+#mine button{font-size:11px;margin:4px}
+summary{cursor:pointer;color:var(--blue)}
+.resume{margin:0 0 24px;border:2px solid var(--green)}
+.resume .buttons{margin-top:12px}
+.resume h2,.pack small{margin-top:7px}
+.pack{min-height:100px;line-height:1.8;font-size:14px}
+.pack small{display:block;text-transform:none;color:var(--blue)}
+#soundTools{display:flex;gap:5px}
+#soundTools button{flex:1;padding:9px 4px;font-size:10px}
+#chatForm input{flex:1;min-width:100px}
+#aiState{color:var(--blue);font-size:14px}
+#thread,.guide h1 button{overflow-wrap:anywhere}
+#chatReply{font-size:20px;color:var(--gold)}
+#trWords small{color:inherit;letter-spacing:0}
+#more:not([hidden]){max-height:78vh;overflow:auto}
+@media(max-width:899px){#soundTools{display:none}}

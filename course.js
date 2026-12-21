@@ -10,63 +10,130 @@ const basics={
  '@':['MOM','Open your hand and spread the fingers.','Bring the thumb to your chin.','Gently tap the chin.'],
  '#':['DAD','Open your hand and spread the fingers.','Bring the thumb to your forehead.','Gently tap the forehead.']
 }
-const label=x=>basics[x]?.[0]||x
+const label=x=>basics[x]?.[0]||phrases[x]||x
+const phrases={}
+const wordSets=[
+ ['Everyday greetings','HELLO HI WELCOME GOOD MORNING EVENING NIGHT THANKS PLEASE SORRY YES NO GOODBYE AGAIN'],
+ ['People and family','ME YOU MY YOUR NAME FRIEND FAMILY MOM DAD MOTHER FATHER SISTER BROTHER CHILD TEACHER STUDENT'],
+ ['Food and drink','WATER EAT DRINK HUNGRY LUNCH DINNER FOOD TEA COFFEE MILK BREAD APPLE RICE SUGAR MORE'],
+ ['Asking questions','WHO WHERE WHEN WHY WHAT HOW WHICH CAN DO ARE IS AM HAVE WANT NEED KNOW'],
+ ['Daily activities','HOME WORK WALK GO COME STUDY READ WRITE SLEEP PLAY MEET TALK SIGN LEARN UNDERSTAND WAIT'],
+ ['Feelings and help','HAPPY SAD TIRED SICK FINE OKAY HELP SLOW REPEAT STOP THANK WELCOME LOVE LIKE SCARED'],
+ ['Time and places','TODAY TOMORROW YESTERDAY NOW LATER TIME DAY SCHOOL COLLEGE MARKET HOSPITAL TRAIN STATION LIBRARY LEFT RIGHT']
+]
+const phraseSets=[
+ ['Meeting someone',['HELLO FRIEND','GOOD MORNING','HOW ARE YOU','I AM FINE','WHAT IS YOUR NAME','MY NAME IS MAYA','NICE TO MEET YOU','SEE YOU LATER']],
+ ['Everyday requests',['PLEASE HELP ME','I NEED WATER','I AM HUNGRY','CAN I SIT HERE','PLEASE SIGN SLOWLY','PLEASE REPEAT','I DO NOT UNDERSTAND','THANK YOU']],
+ ['Making plans',['ARE YOU FREE','LET US MEET','WHERE ARE YOU','I AM AT HOME','LET US EAT','SEE YOU TOMORROW','WHAT TIME','I WILL COME']]
+]
+function phraseCode(text,lang){
+ const words=text.replace(/THANK YOU/g,lang==='ASL'?'THANKYOU':'THANK YOU').split(' ')
+ const code=words.map(word=>lang==='ASL'?Object.keys(basics).find(x=>basics[x][0].replace(/ /g,'')===word)||word:word).join('')
+ if(!basics[code])phrases[code]=text
+ return code
+}
+function extraChapters(lang){
+ const list=wordSets.map(([name,words])=>[name,'Conversation vocabulary',words.split(' ').map(w=>phraseCode(w,lang))])
+ if(lang==='ASL')list.push(['Short signed replies','Combine familiar signs',['HELLO MOM','HELLO DAD','WATER PLEASE','YES PLEASE','YES THANK YOU','NO THANK YOU','EAT PLEASE'].map(w=>phraseCode(w,lang))])
+ return list.concat(phraseSets.map(([name,lines])=>[name,'Sentence practice',lines.map(w=>phraseCode(w,lang))]))
+}
+function chaptersFor(lang){return catalog[lang]??=buildChapters(lang)}
+function kindOf(x){
+ if(x.length===1)return 'Single sign'
+ const signed=[...x].filter(c=>basics[c]).length
+ return signed===x.length?'Sign sequence':signed?'Signs + fingerspelling':phrases[x]?.includes(' ')?'Fingerspelled sentence':'Fingerspelled'
+}
+function officialIndex(text=''){
+ if(db.lang!=='ISL')return ''
+ const letters=text?[...new Set(text.split(' ').map(w=>w[0]).filter(c=>/[A-Z]/.test(c)))]:alphabet
+ const links=letters.map(letter=>'<a href="https://divyangjan.depwd.gov.in/islrtc/listpage.php?type='+letter+'" rel=noopener target=_blank>'+letter+' ↗</a>').join(' ')
+ if(!links)return ''
+ return '<details><summary>Official ISL signs · '+(text?'look up by first letter':'A–Z')+'</summary><p>Open the ISLRTC dictionary to compare whole signs. The tutor here spells unverified words.</p><div class=buttons>'+links+'</div></details>'
+}
+function islLink(){
+ return db.lang==='ISL'?'<p class=note><a href="https://divyangjan.depwd.gov.in/islrtc/" target="_blank" rel="noopener">Look up whole signs in the official ISL dictionary ↗</a></p>':''
+}
 // Source check is distinct from independent signer validation of the renderer.
 const reviewedCodes={ISL:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',ASL:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+-^%=!?~@#'}
 function signInfo(x,lang=db.lang){
  const needsSignerReview=[...x].some(c=>!reviewedCodes[lang].includes(c))
  return {motion:!!basics[x]||lang==='ASL'&&/[JZ]/.test(x),needsSignerReview,source:needsSignerReview?null:lang==='ISL'?'ISLRTC charts':basics[x]?'ASL University':'HandSpeak / ASL University'}
 }
-const chapters=()=>[
+function buildChapters(lang){return [
  ['Alphabet','Learn all 26 letters',alphabet],
  ['Numbers','Single digits · 0 to 9',[...'0123456789']],
- ['Look closely','Compare similar handshapes',db.lang==='ISL'?[...'MNUVPEFX']:[...'MNTASUVR']],
+ ['Look closely','Compare similar handshapes',lang==='ISL'?[...'MNUVPEFX']:[...'MNTASUVR']],
  ['First names','Fingerspell short names',['MIRA','DEV','ANU','JAI','RIYA','ZARA','SAM','NOOR']],
  ['Number sequences','Read digits one by one',['12','34','50','67','89','102','405','962']],
  ['On campus','Fingerspell classroom words',['PEN','LAB','BOOK','DESK','CLASS','EXAM','NOTES','QUIZ']],
  ['Out and about','Fingerspell everyday words',['BUS','TAXI','PARK','TRAIN','ROAD','CAFE','HOME','SHOP']],
- ...(db.lang==='ASL'?[['First signs','Whole signs · no spelling',[...'!?~@#']],
+ ...(lang==='ASL'?[['First signs','Whole signs · no spelling',[...'!?~@#']],
  ['Everyday signs','Whole signs · greetings, manners and needs',[...'+-%=^']]]:[]),
- ['Camera warm-up','Make a brief, steady shape',Object.keys(shapes[db.lang])],
- ['Finger transitions','Change shapes with live hints',db.lang==='ASL'?['AV','BY','LI','VU','WA','ILY','LAV','VIA']:['LV','VL','12','34','65','28','361','548']],
+ ['Camera warm-up','Make a brief, steady shape',Object.keys(shapes[lang])],
+ ['Finger transitions','Change shapes with live hints',lang==='ASL'?['AV','BY','LI','VU','WA','ILY','LAV','VIA']:['LV','VL','12','34','65','28','361','548']],
  ['Meet someone','Read and spell a hometown',['DELHI','PUNE','GOA','AGRA','KOTA','HISAR','PATNA','KOCHI']],
  ['At the café','Fingerspell a menu item',['TEA','RICE','SOUP','DAL','MILK','CAKE','ROTI','JUICE']],
  ['Find your seat','Read letters and digits in order',['B2','A5','D7','E9','H14','L15','V22','C38']],
  ['At the clinic','Fingerspell short requests',['HELP','PAIN','REST','ICE','NURSE','WATER','DOCTOR','MEDICINE']],
  ['Contact details','Practise fictional digit strings',['358','614','2581','9102','4862','07325','974106','530882']],
  ['Around India','Longer place names · fingerspelling',['CHENNAI','KOLKATA','PANIPAT','JAIPUR','HARYANA','BENGALURU','CHANDIGARH','KURUKSHETRA']]
-].map(([n,d,items])=>[n,d,items.filter(x=>!signInfo(x).needsSignerReview)])
+,...extraChapters(lang)
+].map(([n,d,items])=>[n,d,items.filter(x=>!signInfo(x,lang).needsSignerReview)])}
+const catalog={}
+const chapters=()=>catalog[db.lang]??=buildChapters(db.lang)
 let chapter=0
 const record=()=>db.paths[db.lang],items=()=>chapters()[chapter][2],markKey=(n,s)=>n+'-'+s
 function initPath(){
+ db.rewards??={}
  db.hearts??=5;db.streak??=0
  if(db.lastDay!==localDay())db.hearts=5
- if(db.lastDay<localDay()-1)db.streak=0
+ if(db.lastDay==null||db.lastDay<localDay()-1)db.streak=0
  db.paths??={};for(const l of ['ASL','ISL'])db.paths[l]??={done:{},scores:{},last:0}
  for(let x of alphabet)if(db.robotSteps?.[x])db.paths.ASL.done['0-'+x]=db.robotSteps[x]
- chapter=record().last||0
+ chapter=resumeIndex()
 }
 function stats(i){
- let path=record(),arr=chapters()[i][2],n=arr.filter(x=>path.done[markKey(i,x)]).length,score=path.scores[i]||0,clear=n===arr.length&&score>=4
+ let path=record(),arr=chapters()[i][2],n=arr.filter(x=>path.done[markKey(i,x)]).length,score=path.scores[i]||0,clear=score>=4
  return {n,score,clear,size:arr.length,xp:n*10+score*5+(clear?25:0)}
 }
 function xp(){return chapters().reduce((sum,c,i)=>sum+stats(i).xp,0)}
-function award(){
+function diamonds(){
+ return Object.keys(db.rewards||{}).reduce((n,k)=>n+(k.startsWith('day:')?3:1),0)+10*['ASL','ISL'].reduce((n,l)=>n+Object.keys(db.paths[l].chests||{}).length,0)
+}
+function rewardCard(){
+ const claimed=db.rewards['day:'+localDay()]
+ return '<div class="card wallet"><small>Daily reward</small><h2>'+ (claimed?'✓ 3 💎 collected today':'Earn 3 💎 today')+'</h2><p>Finish one practice each day to keep your streak. Each new live lesson adds 1 💎. Your balance is shared across both languages.</p><b>🔥 '+db.streak+' days · 💎 '+diamonds()+' saved</b></div>'
+}
+function award(module){
+ let gain=0
+ const daily='day:'+localDay(),key=db.lang+':'+module
+ db.rewards??={}
+ if(!db.rewards[daily]){db.rewards[daily]=true;gain+=3}
+ if(module&&!db.rewards[key]){db.rewards[key]=true;gain++}
  const day=localDay()
  if(db.lastDay!==day){db.streak=db.lastDay===day-1?db.streak+1:1;db.lastDay=day;db.hearts=5}
+ if(gain&&typeof document.createElement==='function'){
+  const notice=$('#prize')||document.createElement('div')
+  notice.id='prize';notice.setAttribute('role','status')
+  notice.textContent=(gain>=3?'Daily +3 💎  ':'')+(gain%3?'Live +1 💎  ':'')+'· 🔥 '+db.streak+' day streak'
+  document.body.append(notice);clearTimeout(notice.timer);notice.timer=setTimeout(()=>notice.remove(),3400)
+ }
+ return gain
 }
 function localDay(){let d=new Date();return Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000}
 function unlock(i){
- return !i||stats(i-1).clear||stats(i).n>0||stats(i).score>0
+ return !i||i>=(db.lang==='ASL'?17:15)||stats(i-1).clear||stats(i).n>0||stats(i).score>0
 }
 function claim(i){
  if(!stats(i).clear)return
  let p=record();p.chests??={};p.chests[i]=true;save();mapPage()
 }
 function mapPage(){
+ if(db.lastDay==null||db.lastDay<localDay()-1)db.streak=0
  let ch=chapters(),p=record(),a=ch.map((_,i)=>stats(i)),count=a.filter(s=>s.clear).length
- let current=a.findIndex(s=>!s.clear),today=dailyMission(),stars=p.liveStars||0
- const chunks=ch.length===17?[5,4,4,4]:[5,5,5],titles=ch.length===17?['Letters, names & numbers','Everyday words','Conversation practice','Out in the world']:['Letters, names & numbers','Everyday practice','Out in the world']
+ let current=resumeIndex(),today=dailyMission(),stars=p.liveStars||0
+ const chunks=db.lang==='ASL'?[5,4,4,4,4,4,3]:[5,5,5,4,3,3],titles=db.lang==='ASL'?['Letters, names & numbers','Everyday words','Conversation practice','Out in the world']:['Letters, names & numbers','Everyday practice','Out in the world']
+ titles.push('Conversation words','Words in context','Everyday sentences')
  let off=0
  const path=chunks.map((len,u)=>{
  let start=off;off+=len
@@ -78,17 +145,18 @@ function mapPage(){
  ${bonus?'<div class="step extra s'+(j+1)+'"><button class="node '+(!done?'locked':'open')+'" '+(!done?'disabled':'onclick="'+(chest?'claim('+i+')':'chapter='+i+';mode=\'read\';show(1)')+'"')+' aria-label="'+(chest?'Reward chest':'Practice')+'">'+(chest?p.chests?.[i]?'✓':'🎁':'↻')+'</button><div>'+(chest?p.chests?.[i]?'Collected':'Chest · 10 gems':'Practice')+'</div></div>':''}`
  }).join('')}</div></section>`
  }).join('')
- main.innerHTML=`<div class=dashboard><div>${path}</div><aside><div class=chips><span title="Experience">⚡ ${xp()} · L${1+Math.floor(xp()/100)}</span><span title="Day streak">🔥 ${db.streak}</span><span title="Gems">💎 ${10*Object.keys(p.chests||{}).length}</span><span title="Hearts">♥ ${db.hearts}</span></div>
+ main.innerHTML=`<div class=dashboard><div>${resumeCard()}${path}</div><aside><div class=chips><span title="Experience">⚡ ${xp()} · L${1+Math.floor(xp()/100)}</span><span title="Day streak">🔥 ${db.streak}</span><span title="Gems">💎 ${diamonds()}</span><span title="Hearts">♥ ${db.hearts}</span></div>
  <div class=card><div class=bar><h2>Live play</h2><small>★ ${stars}</small></div><div class=scenes>${scenes.map((s,i)=>btn('<span>'+['☕','🎟️','🧠'][i]+'</span>'+s,'show(5);beginLive('+i+')')).join('')}</div>${btn('Live play →','show(5)','primary wide')}${btn('Sign together','openCall()','wide')}</div>
- <div class=card><h2>Daily quests</h2><strong>🎯 ${scenes[today.kind]}</strong><p>${today.done?'✓ Complete · 5 bonus stars':today.kind===2?'Finish round 3 for 5 bonus stars.':'Finish this scene for 5 bonus stars.'}</p><progress max=1 value=${+today.done}></progress><p>${stars} live stars earned</p></div>
+ ${rewardCard()}<div class=card><h2>Daily quests</h2><strong>🎯 ${scenes[today.kind]}</strong><p>${today.done?'✓ Complete · 5 bonus stars':today.kind===2?'Finish round 3 for 5 bonus stars.':'Finish this scene for 5 bonus stars.'}</p><progress max=1 value=${+today.done}></progress><p>${stars} live stars earned</p></div>
  <div class=card><h2>${count<3?'🔒':'🏆'} Leaderboards</h2><p>${count<3?'Clear '+(3-count)+' more chapter'+(count===2?'':'s')+' to unlock.':'Unlocked · Rankings coming soon.'}</p><progress max=3 value=${Math.min(3,count)}></progress></div>
- <div class=card><h2>How to progress</h2><p>Practise every item and score 4/5 on the chapter test. Earn a star and open the next chapter. Hearts refill daily and never block practice.</p>${btn('Camera practice','cameraPage()','wide')}</div></aside></div>`
+ <div class=card><h2>How to progress</h2><p>Score 4/5 on a chapter test to unlock the next one. Individual practice ticks stay separate. Hearts refill daily and never block practice.</p>${btn('Camera practice','cameraPage()','wide')}</div></aside></div>`
  model($('#portrait'),db.lang==='ISL'?'A':'5',1,500,!db.avatar,palette[db.tone],0,false,false)
 }
 function enter(i,x,cam=false){
- if(x&&signInfo(x).needsSignerReview)return
+ if(!chapters()[i]||x&&!chapters()[i][2].includes(x))return
  stop();view=0;nav();chapter=i;record().last=i;save();scrollTo(0,0)
- mountStudio(x||items().find(s=>!record().done[markKey(i,s)])||items()[0])
+ record().cursor=x||items().find(s=>!record().done[markKey(i,s)])||items()[0]
+ save();mountStudio(record().cursor)
  if(cam&&!pinned)cameraMenu()
 }
 function warmUp(){enter(chapters().findIndex(c=>c[0]==='Camera warm-up'),undefined,true)}
@@ -100,12 +168,12 @@ function cameraPage(){
 }
 function cameraMenu(){
  stop()
- $('#trybox').innerHTML='<div class=camarea id=cam><b>'+label(sequence)+' · '+(canMove()?'Live motion check':graded()?'Live handshape check':'Self-check only')+'</b><p>'+(motionLesson()?motionHint():graded()?'Orange = adjust. Green = hold briefly. Check palm direction and movement yourself.':'No automatic score here. Watch the avatar and compare your hands.')+'</p><p class=muted>Allow camera access. HELLO and EAT use face position too. Both tracking views process frames on this device. Live mirror checks your signs without dots. Hand points hides your image.</p>'+btn('Live mirror','startCoach(false)','primary')+btn('Hand points only','startCoach(true)')+btn('Mirror only · no tracking','startCoach(false,false)')+(graded()?'':btn('Try live feedback','warmUp()','primary'))+btn('Cancel','practiceOptions()')+'<p class=muted>Live hints · '+checkList()+'</p></div>'
+ $('#trybox').innerHTML='<div class=camarea id=cam><b>'+label(sequence)+' · '+(canMove()?'Live motion check':graded()?'Live handshape check':'Live guidance')+'</b><p>'+(motionLesson()?motionHint():graded()?'Orange = adjust. Green = hold briefly. Check palm direction and movement yourself.':'Check framing live and compare each pose with your tutor.')+'</p><p class=muted>Allow camera access. HELLO and EAT use face position too. Both tracking views process frames on this device. Live mirror checks your signs without dots. Hand points hides your image.</p>'+btn('Live mirror','startCoach(false)','primary')+btn('Hand points only','startCoach(true)')+btn('Mirror only · no tracking','startCoach(false,false)')+(graded()?'':btn('Try live feedback','warmUp()','primary'))+btn('Cancel','practiceOptions()')+'<p class=muted>Live hints · '+checkList()+'</p></div>'
  $('#trybox').scrollIntoView({block:'nearest'})
 }
 function explanation(x){
  if(basics[x])return basics[x].slice(1)
- if(x.length>1)return ['Watch each handshape in order.','Follow the highlighted sequence.','Repeat slowly, then try from memory.']
+ if(x.length>1)return [kindOf(x)+' · '+label(x),'Follow the highlighted sequence.','Repeat slowly, then try from memory.']
  if(/\d/.test(x))return [db.lang==='ASL'&&+x>=1&&+x<=5&&chapter!==4?'Face your palm toward yourself.':'Raise your dominant hand.',digitTips[db.lang][+x]+'.','Check the thumb and hold the shape.']
  return (db.lang==='ISL'?indiaTips:cues)[alphabet.indexOf(x)]
 }
@@ -117,7 +185,8 @@ function lessonNext(i){
 function mountStudio(x){
  playWord(x);let i=items().indexOf(x)
  studioPanel(`<small>Chapter ${chapter+1} · ${i+1} / ${items().length}</small> ${situations[chapters()[chapter][0]]?'<p class="scenario">'+situations[chapters()[chapter][0]]+'</p>':''}<h1>${x.length>1?'Follow ': 'Sign ' }<button onclick="openEntry(sequence)">${label(x)}</button></h1>${x.length>1?tiles(x):''}${explanation(x).map((s,k)=>'<div class=point><b>'+(k+1)+'</b>'+s+'</div>').join('')}${lessonNext(i)}<div id=trybox></div>`,chapters()[chapter][0])
- progress();practiceOptions();autoCoach()
+ progress();practiceOptions();autoCoach();voice(label(x))
+ if(x.length>1&&typeof document.createElement==='function')$('.guide h1').insertAdjacentHTML('afterend','<p class=note>'+kindOf(x)+(phrases[x]?.includes(' ')?' · English order':'')+'</p>'+officialIndex(label(x)))
 }
 function progress(){
  let a=stats(chapter)
@@ -125,30 +194,70 @@ function progress(){
 }
 function graded(){return !!sequence&&[...sequence].every(shapeFor)}
 function practiceOptions(){stop();celebrate=0
- $('#trybox').innerHTML=btn(view===6?'Practise with camera':'Camera practice','cameraMenu()','primary wide cameraBtn')+btn('Self-check without camera','selfReview()','minor')+'<p class=muted>'+(motionLesson()?motionHint():graded()?'Live hints available · finger positions only.':'Self-check only. For live hints, try Camera warm-up.')+'</p>'
+ $('#trybox').innerHTML=btn(view===6?'Practise with camera':'Camera practice','cameraMenu()','primary wide cameraBtn')+btn('Self-check without camera','selfReview()','minor')+'<p class=muted>'+(motionLesson()?motionHint():graded()?'Live hints available · finger positions only.':'Live framing and finger cues · compare each shape.')+'</p>'
 }
 function startCoach(mask,track=true){
+ resetReview()
  hit=0;prior='';since=0;coachStep=0;playing=true;pos=0
  let checking=track&&graded()
- if(checking)pinStep()
- $('#trybox').innerHTML='<div class=camarea id=cam></div>'+(checking?'<p class=muted>Hold each shape for about a third of a second. Palm direction and movement are unchecked.</p>':btn('Replay slowly','slow=true;pos=0;playing=true'))+btn('Self-check','selfReview()')
+ if(checking||track&&!motionLesson())pinStep()
+ $('#trybox').innerHTML='<div class=camarea id=cam></div>'+(checking?'<p class=muted>Hold each shape for about a third of a second. Palm direction and movement are unchecked.</p>':btn('Replay slowly','slow=true;pos=0;playing=true'))+(track?reviewControls():'')+btn('Self-check','selfReview()')
  camera(mask,track);if(!pinned)$('#cam').scrollIntoView({block:'nearest'})
 }
-function finishRobot(auto){
+function finishRobot(auto,reviewed=false){
  clearDetail()
  if(view===6){
-  stop();let e=directoryData().find(r=>r.x===sequence);award();record().done[markKey(e.i,e.x)]=auto?'guided':'self';save()
+  stop();let e=directoryData().find(r=>r.x===sequence);award(auto||reviewed?markKey(e.i,e.x):null);record().done[markKey(e.i,e.x)]=auto?'guided':record().done[markKey(e.i,e.x)]||'self';save()
   $('#trybox').innerHTML='<p class=good>✓ Practised</p>'+btn('Back to Directory','show(6)','primary');return
  }
  stop();let path=record(),key=markKey(chapter,sequence),before=xp()
- award();path.done[key]=auto?'guided':path.done[key]||'self';save();celebrate=performance.now();playing=false;pos=1;progress()
+ award(auto||reviewed?key:null);path.done[key]=auto?'guided':path.done[key]||'self';save();celebrate=performance.now();playing=false;pos=1;progress()
  let remaining=items().find(x=>!path.done[markKey(chapter,x)])
- $('#trybox').innerHTML='<div class="finished good" role=status>'+(auto?'✓ '+(motionLesson()?'Movement':'Handshape')+' matched · experimental':'Self-practice complete')+' · +'+(xp()-before)+' XP</div>'+(remaining&&sequence===items().at(-1)?btn('Review · '+label(remaining),'enter(chapter,items()['+items().indexOf(remaining)+'])','wide'):'')+btn('Practise again','practiceOptions()')
+ $('#trybox').innerHTML='<div class="finished good" role=status>'+(auto?'✓ '+(motionLesson()?'Movement':'Handshape')+' matched · experimental':reviewed?'Live practice · self-checked':'Self-practice complete')+' · +'+(xp()-before)+' XP</div>'+(remaining&&sequence===items().at(-1)?btn('Review · '+label(remaining),'enter(chapter,items()['+items().indexOf(remaining)+'])','wide'):'')+btn('Practise again','practiceOptions()')
 }
 function nextRound(){
  if(++round<5)return question()
  cancelAnimationFrame(filmFrame)
- let i=mode==='word'?3:chapter,before=xp(),p=record()
- if(mode!=='give'){award();db.hearts=Math.max(0,db.hearts-(5-total));p.scores[i]=Math.max(p.scores[i]||0,total);if(stats(i).clear&&i+1<chapters().length)p.last=i+1;save()}
- main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+(stats(i).clear?'★ Chapter cleared!': 'Practise every item and score 4/5 for a star.')+'</h2>'+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+btn('Review','enter('+i+')')+'</div>'
+ saveScore();let i=mode==='word'?3:chapter,before=quizBefore
+ main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+(stats(i).clear?'★ Chapter cleared!': 'Score 4/5 for a star.')+'</h2>'+(mode==='read'&&stats(i).clear&&i+1<chapters().length?btn('Continue →','resumeCourse()','primary wide'):'')+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+btn('Review','enter('+i+')')+'</div>'
+}
+
+function resumeIndex(){
+ const p=record(),all=chapters()
+ let i=all[p.last]?p.last:0
+ while(i<all.length-1&&stats(i).score>=4)i++
+ return i
+}
+function continuation(){
+ const i=resumeIndex(),p=record(),list=chapters()[i][2]
+ const x=p.last===i&&list.includes(p.cursor)&&!p.done[markKey(i,p.cursor)]?p.cursor:list.find(c=>!p.done[markKey(i,c)])
+ return {i,x}
+}
+function resumeCourse(){
+ const {i,x}=continuation()
+ if(x)return enter(i,x)
+ chapter=i;mode='read';show(1)
+}
+function resumeCard(){
+ const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
+ return '<section class="panel resume"><small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x?label(x):'Chapter test')+' →','resumeCourse()','primary wide')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+}
+function openPacks(){
+ stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)
+ const first=chapters().findIndex(c=>c[0]==='Everyday greetings')
+ main.innerHTML='<h1>Conversation chapters</h1><p>Pick a topic. Whole signs and fingerspelled words are labelled separately. Sentence drills follow English word order.</p>'+islLink()+btn('← Course','show(0)')+'<div class=grid>'+chapters().slice(first).map(([name,desc,list],k)=>btn(name+'<br><small>'+desc+' · '+stats(k+first).n+'/'+list.length+'</small>','enter('+(first+k)+')','pack')).join('')+'</div>'
+}
+let scoreSaved=false,quizBefore=0
+function saveScore(){
+ if(mode==='give'||scoreSaved)return
+ scoreSaved=true;quizBefore=xp()
+ const i=mode==='word'?3:chapter,p=record()
+ award();db.hearts=Math.max(0,db.hearts-(5-total))
+ p.scores[i]=Math.max(p.scores[i]||0,total)
+ if(mode==='read'){
+  if(i!==p.last)p.cursor=null
+  p.last=i
+  if(p.scores[i]>=4&&i+1<chapters().length){p.last=i+1;p.cursor=null}
+ }
+ save()
 }

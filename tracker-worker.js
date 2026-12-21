@@ -6,7 +6,7 @@ async function init(){
  const bytes=fetch('https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task').then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()})
  const [m,buffer]=await Promise.all([bundle,bytes])
  vision=m;files=await m.FilesetResolver.forVisionTasks(base+'/wasm')
- hands=await m.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetBuffer:new Uint8Array(buffer)},runningMode:'VIDEO',numHands:1})
+ hands=await m.HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetBuffer:new Uint8Array(buffer)},runningMode:'VIDEO',numHands:2})
  postMessage({ready:true})
 }
 async function loadFace(){

@@ -1,3 +1,4 @@
+let musicContext,musicTimer
 const $=s=>document.querySelector(s),main=$('main'),lang=$('#lang'),pages=['Learn','Sign test','Names','My tutor','Resources','Live play','Directory','Live translator'],palette=['#ffae74','#9fc6ff','#b4df82','#d9b9fa','#f8cc6d','#ff9d9d']
 let endListener,feedObserver,progressKey='steps1',pinned=null,opening=null,dockId=0,privateView=false,appReady=false
 function getSave(){try{return localStorage.getItem(progressKey)}catch{return null}}
@@ -11,17 +12,24 @@ function nav(){
  $('nav').innerHTML=[0,6,7,5,1,2,3,4].map(tab).join('')
  $('#mobile').innerHTML=[0,6,5,7].map(tab).join('').replace('Live play','Live').replace('Live translator','Translate')+btn('<span>•••</span>More','toggleMenu()')
  $('#more').hidden=true
- $('#more').innerHTML=[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Log out','logout()')
+ $('#more').innerHTML=[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Voice on / off','toggleVoice()')+btn('Music on / off','toggleMusic()')+btn('Log out','logout()')
 }
 function toggleMenu(){$('#more').hidden=!$('#more').hidden}
-function show(v){if(v!==7&&typeof location!=='undefined'&&location.hash==='#translator')history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
+function show(v){window.speechSynthesis?.cancel();if(typeof endChat==='function')endChat();if(v!==7&&typeof location!=='undefined'&&location.hash==='#translator')history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#more').hidden=true})
-lang.onchange=()=>{dirSearch='';db.lang=lang.value;chapter=record().last;save();unit=query='';show(view===6||view===7?view:0)}
+lang.onchange=()=>{dirSearch='';db.lang=lang.value;chapter=resumeIndex();save();unit=query='';show(view===6||view===7?view:0)}
 function resources(){main.innerHTML='<h1>Signing resources</h1><div class=panel><h2>Indian Sign Language</h2><a href="https://islrtc.nic.in/document-category/awareness-material/">ISLRTC alphabet and numbers ↗</a> · <a href="https://islrtc.nic.in/">ISLRTC · Government of India ↗</a> · <a href="https://islrtc.nic.in/isl-dictionary/">ISL Dictionary ↗</a><h2>American Sign Language</h2><a href="https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm">Numbers ↗</a> · <a href="https://www.lifeprint.com/asl101/pages-signs/m/momdad.htm">Family ↗</a> · <a href="https://www.handspeak.com/word/2460/">Letter A ↗</a> · <a href="https://www.strongasl.com/american-sign-language-dictionary/alphabet/b">Letter B ↗</a> · <a href="https://gallaudet.edu/asl-connect/">Gallaudet University · ASL Connect ↗</a> · <a href="https://www.nidcd.nih.gov/health/american-sign-language">NIDCD ↗</a></div><h2>'+db.lang+' video references</h2><div class=grid>'+videos.map(v=>'<a class=link target=_blank rel=noopener href="https://www.youtube.com/watch?v='+v[db.lang==='ISL'?1:2]+'">'+v[0]+' ↗</a>').join('')+'</div><div class=panel><h2>About this beta</h2><p><a href="https://www.strongasl.com/learn/asl-alphabet-and-fingerspelling/learn-the-asl-alphabet">ASL alphabet reference ↗</a></p><p>ISL and ASL signs are stylised learning models awaiting instructor review. Video links provide extra reference material. Camera checks are experimental. Only selected handshapes and movements are checked. Compare your palm direction, location, face and movement yourself. Progress is local to this browser.</p>'+btn('Export progress','backup()')+' <label>Restore <input type=file accept=".json" onchange="restore(this)"></label></div>'}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='SignSteps-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
-async function restore(f){try{let data=JSON.parse(await f.files[0].text());for(let k of ['ISL','ASL'])if(!Array.isArray(data[k])||!data[k].every(i=>Number.isInteger(i)&&i>=0&&i<48))throw Error();for(let k of ['lastDay','hearts','streak'])if(Number.isSafeInteger(data[k])&&data[k]>=0&&data[k]<=(k==='hearts'?5:localDay()))db[k]=data[k]
+async function restore(f){try{let data=JSON.parse(await f.files[0].text());for(let k of ['ISL','ASL'])if(!Array.isArray(data[k])||!data[k].every(i=>Number.isInteger(i)&&i>=0&&i<48))throw Error();for(let k of (data.lastDay>=db.lastDay||db.lastDay==null?['lastDay','hearts','streak']:[]))if(Number.isSafeInteger(data[k])&&data[k]>=0&&data[k]<=(k==='hearts'?5:localDay()))db[k]=data[k]
+for(const key of Object.keys(data.rewards||{})){
+ if(data.rewards[key]===true&&(/^(ASL|ISL):(\d{1,2}-[A-Z0-9!?#@~+%=^-]+|scene-\d+|call-\d+)$/.test(key)||/^day:\d+$/.test(key)&&+key.slice(4)<=localDay()))db.rewards[key]=true
+}
 db.robotSteps??={};for(let key of alphabet)if(data.robotSteps?.[key] && !db.robotSteps[key])db.robotSteps[key]='self';for(let k of ['ISL','ASL'])db[k]=[...new Set([...db[k],...data[k]])];for(const l of ['ISL','ASL']){
  let a=data.paths?.[l];if(!a)continue
+ if(Number.isInteger(a.last)&&a.last>=0&&a.last<chaptersFor(l).length){
+  db.paths[l].last=a.last
+  if(chaptersFor(l)[a.last][2].includes(a.cursor))db.paths[l].cursor=a.cursor
+ }
  for(let [i,v] of Object.entries(a.chests||{}))if(/^\d{1,2}$/.test(i)&&v===true)(db.paths[l].chests??={})[i]=true
  if(a.mission===dailyMission().date)db.paths[l].mission=a.mission
  for(let k of ['liveStars','chats','ladder'])if(Number.isSafeInteger(a[k]))db.paths[l][k]=Math.max(db.paths[l][k]||0,a[k])
@@ -33,9 +41,9 @@ clearInterval(cameraWatch)
 if(reuse){cancelAnimationFrame(loop);token++;movement.reset()}else stop()
 let id=token
 const translating=view===7,call=view===5&&live?.kind===3,temporal=track&&(translating?trMode!=='Numbers':call||canMove()),faceState=call?live:{scanned:-Infinity}
-const useFace=temporal&&(translating?trMode==='Words':call||'+^'.includes(sequence))
-if(temporal&&db.lang==='ASL'&&(translating?trMode==='Letters':call||'JZ'.includes(sequence)))movement.load()
-$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&graded()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
+const useFace=temporal&&(translating?['Words','Auto'].includes(trMode):call||'+^'.includes(sequence))
+if(temporal&&db.lang==='ASL'&&(translating?['Letters','Auto'].includes(trMode):call||'JZ'.includes(sequence)))movement.load()
+$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&!motionLesson()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
 let v=$('#cam video'),c=$('#cam canvas'),ctx=c.getContext('2d'),msg=$('#status')
 function retryButton(){
  if(!msg.isConnected||$('#cameraRetry'))return
@@ -151,7 +159,15 @@ draw()
  stop();retryButton();msg.textContent=error.name==='NotAllowedError'?'Camera blocked. Open browser site settings, allow Camera and retry.':error.name==='NotFoundError'?'No camera detected. Connect a camera or use self-check.':'Could not start the camera or tracker. Check your network and retry in a supported browser.';msg.insertAdjacentHTML('afterend',btn('Camera options',translating?'trCameraOff()':view===5?(live?.kind===3?'openCall()':'show(5)'):'cameraMenu()'))}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(pinned||opening||stream))cameraOff()})
 window.addEventListener('pagehide',()=>{releaseDock();stop()})
-if(typeof document.createElement==='function')welcome()
+if(typeof document.createElement==='function'){
+ welcome()
+ try{
+  const account=JSON.parse(localStorage.getItem('steps.active'))
+  if(account?.key?.startsWith('steps.progress.')&&localStorage.getItem(account.key)){
+   $('#useCamera').checked=false;beginSession(account.key,account.name)
+  }
+ }catch{}
+}
 else {initPath();show(0)}
 
 function paintHands(ctx,hands,w,h,msg){
@@ -223,15 +239,19 @@ function welcome(){
 }
 function newLearner(){return {ISL:[],ASL:[],tone:0,eyes:0,name:'Pip',lang:'ASL'}}
 function beginSession(key,user){
+ try{
+  if(key!=='steps1'&&$('#remember').checked)localStorage.setItem('steps.active',JSON.stringify({key,name:user}))
+  else localStorage.removeItem('steps.active')
+ }catch{}
  progressKey=key;db=JSON.parse(getSave()||'null')||newLearner()
  lang.value=db.lang;initPath();appReady=true
  $('#secret').value='';$('#logout').textContent=user+' · Log out'
  document.body.classList.remove('locked');$('#welcome').hidden=true
  const dest=location.hash==='#translator'?7:0
- show(dest)
+ show(dest);soundTools()
  if($('#useCamera').checked)toggleDock()
 }
-function logout(){releaseDock();stop();location.reload()}
+function logout(){window.speechSynthesis?.cancel();save();try{localStorage.removeItem('steps.active')}catch{}releaseDock();stop();location.reload()}
 function setPrivacy(mask){
  privateView=!!mask
  $('#mirrorFeed').hidden=privateView
@@ -298,4 +318,41 @@ function switchPrivacy(mask){
  if(view===7)trState={mask}
  if(view===5)live.mask=mask
  camera(mask,true,stream)
+}
+
+function soundTools(){
+ $('#soundTools').innerHTML=btn('Voice · '+(db.voice?'on':'off'),'toggleVoice()',db.voice?'active':'')+btn('Music · '+(musicTimer?'on':'off'),'toggleMusic()',musicTimer?'active':'')
+}
+function voice(text,manual=false){
+ if(!manual&&!db.voice)return
+ if(!window.speechSynthesis){if(manual)alert('Voice playback is unavailable in this browser.');return}
+ const speaker=window.speechSynthesis
+ speaker.cancel()
+ const line=new SpeechSynthesisUtterance(text.length===1&&/[A-Z]/.test(text)?'Letter '+text:text)
+ line.lang='en-IN';line.rate=.86
+ speaker.speak(line)
+}
+function toggleVoice(){
+ db.voice=!db.voice;save();soundTools()
+ if(db.voice)voice(view!==1&&$('#film')?label(sequence):'Voice on')
+ else window.speechSynthesis?.cancel()
+}
+function toggleMusic(){
+ if(musicTimer){
+  clearInterval(musicTimer);musicTimer=null;musicContext.close();soundTools();return
+ }
+ const ctx=musicContext=new AudioContext()
+ ctx.resume()
+ const tones=[261.63,329.63,392,493.88,440,392,329.63,293.66,220,329.63,392,440,349.23,329.63,293.66,196]
+ let n=0
+ function chime(){
+  if(document.hidden)return
+  const t=ctx.currentTime
+  const osc=ctx.createOscillator(),gain=ctx.createGain()
+  osc.frequency.value=tones[n++%tones.length]
+  gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.035,t+.12)
+  gain.gain.exponentialRampToValueAtTime(.0001,t+2.45)
+  osc.connect(gain).connect(ctx.destination);osc.start(t);osc.stop(t+2.5)
+ }
+ chime();musicTimer=setInterval(chime,810);soundTools()
 }
