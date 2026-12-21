@@ -2,7 +2,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('node:assert/strict')
 const data=new Map()
 function boot(){
  const els={},el=k=>els[k]??={style:{},setAttribute(){},dataset:{},classList:{toggle(){},remove(){},add(){}},addEventListener(){},remove(){},insertAdjacentHTML(){},getContext(){return {createImageData:()=>({data:new Uint8ClampedArray(0)}),clearRect(){},putImageData(){}}},width:0,height:0,scrollIntoView(){},value:''}
- const document={querySelector:el,querySelectorAll:()=>[],addEventListener(){},body:{classList:{remove(){}},append(){}},createElement(){return {setAttribute(){},remove(){}}}}
+ const document={documentElement:{dataset:{}},querySelector:el,querySelectorAll:()=>[],addEventListener(){},body:{classList:{remove(){}},append(){}},createElement(){return {setAttribute(){},remove(){}}}}
  const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
  const context=vm.createContext({document,localStorage,location:{hash:'',reload(){}},window:el('window'),crypto:require('node:crypto').webcrypto,TextEncoder,btoa,performance,setTimeout:()=>0,clearTimeout,clearInterval,scrollTo(){},requestAnimationFrame(){},cancelAnimationFrame(){}})
  const run=code=>vm.runInContext(code,context)
@@ -14,6 +14,12 @@ function boot(){
  assert(a.run("appReady&&view===0&&progressKey==='steps1'&&!pinned"))
  assert(a.el('main').innerHTML.includes('dashboard'))
  assert(!/loginBox|logout|id=welcome/.test(fs.readFileSync('index.html','utf8')))
+ for(const theme of ['day','night','dark']){
+  a.run("applyAppearance('"+theme+"')")
+  a=boot();assert.equal(a.run('document.documentElement.dataset.theme'),theme)
+ }
+ a.run('setEffects(false)');a=boot();assert(!a.run('effectsOn'))
+ assert(a.el('main').innerHTML.includes('class=practiceRing'))
  a.run("enter(0,'H')")
  a=boot();assert(a.run('appReady'));assert.equal(a.run('continuation().x'),'H')
  a.run("mode='read';show(1);for(let j=0;j<5;j++){$('#guess').value=label(answerWord);grade({preventDefault(){}});if(j<4)nextRound()}")

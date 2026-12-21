@@ -12,6 +12,8 @@ Run `node play.cjs`, `node hands.cjs`, `node movement.cjs` and `node translator.
 
 ## Using the app
 
+Choose Day, Dark or Night from the appearance menu. The sparkle button switches decorative animation on or off. Both settings persist locally. System reduced motion suppresses decorative effects without stopping lesson playback.
+
 - SignSteps opens directly on Learn. Progress is saved locally. Previously active saves continue automatically. Resources → Previous progress can reopen an older named save on the same browser.
 - Leave the camera option selected to keep a preview across screens. A supported lesson starts feedback when opened. Stop camera, hiding the page or logging out releases the camera. Hand detection only runs during a practice or translation session.
 - Hand close-up freezes the current shape and frames both hands where needed. Return to Show tutor for the complete motion. Static matches require multiple frames spanning at least 320 ms in practice and 240 ms in the translator. Movement checks still require the relevant trajectory.

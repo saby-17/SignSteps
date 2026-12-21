@@ -1,4 +1,17 @@
-let musicContext,musicTimer
+let musicContext,musicTimer,effectsOn=true
+function applyAppearance(value){
+ const theme=['day','night','dark'].includes(value)?value:'dark'
+ document.documentElement.dataset.theme=theme
+ $('#appearance').value=theme
+ try{localStorage.setItem('steps.theme',theme)}catch{}
+}
+function setEffects(enable){
+ effectsOn=enable
+ document.documentElement.dataset.effects=enable?'on':'off'
+ $('#effects').setAttribute('aria-pressed',String(enable))
+ $('#effects').textContent=enable?'✦':'Ⅱ'
+ try{localStorage.setItem('steps.effects',enable?'on':'off')}catch{}
+}
 const $=s=>document.querySelector(s),main=$('main'),lang=$('#lang'),pages=['Learn','Sign test','Names','My tutor','Resources','Live play','Directory','Live translator'],palette=['#ffae74','#9fc6ff','#b4df82','#d9b9fa','#f8cc6d','#ff9d9d']
 const cameraBox=$('#dock')
 let endListener,progressKey=storedKey(),pinned=null,opening=null,dockId=0,privateView=false,appReady=false
@@ -7,7 +20,7 @@ let db=JSON.parse(getSave()||'null')||newLearner(),view=0,index=0,turn=0,unit=''
 lang.value=db.lang
 const done=()=>db[db.lang],save=()=>{try{localStorage.setItem(progressKey,JSON.stringify(db))}catch{$('footer').textContent='Storage unavailable. Export a backup before leaving.'}},esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>',course=()=>db.lang==='ISL'?'Indian Sign Language':'American Sign Language'
 let cameraWatch
-function stop(){clearInterval(cameraWatch);endListener?.abort();if(typeof trEngine!=='undefined'&&trEngine){trEngine.receive=null;trEngine.retry=null}movement.reset();token++;cancelAnimationFrame(loop);if(stream!==pinned)stream?.getTracks().forEach(t=>t.stop());stream=null}
+function stop(){trailObserver?.disconnect();clearInterval(cameraWatch);endListener?.abort();if(typeof trEngine!=='undefined'&&trEngine){trEngine.receive=null;trEngine.retry=null}movement.reset();token++;cancelAnimationFrame(loop);if(stream!==pinned)stream?.getTracks().forEach(t=>t.stop());stream=null}
 function nav(){
  const tab=i=>btn('<span>'+['🏠','🎯','🔤','🎧','📚','⚡','📖','💬'][i]+'</span>'+pages[i],'show('+i+')',view===i?'active':'')
  $('nav').innerHTML=[0,6,7,5,1,2,3,4].map(tab).join('')
@@ -160,6 +173,11 @@ draw()
  stop();retryButton();msg.textContent=error.name==='NotAllowedError'?'Camera blocked. Open browser site settings, allow Camera and retry.':error.name==='NotFoundError'?'No camera detected. Connect a camera or use self-check.':'Could not start the camera or tracker. Check your network and retry in a supported browser.';msg.insertAdjacentHTML('afterend',btn('Camera options',translating?'trCameraOff()':view===5?(live?.kind===3?'openCall()':'show(5)'):'cameraMenu()'))}}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&(pinned||opening||stream))cameraOff()})
 window.addEventListener('pagehide',()=>{releaseDock();stop()})
+if(document.documentElement){
+ let theme,enabled=true
+ try{theme=localStorage.getItem('steps.theme');enabled=localStorage.getItem('steps.effects')!=='off'}catch{}
+ applyAppearance(theme);setEffects(enabled)
+}
 initPath()
 appReady=true
 show(typeof location!=='undefined'&&location.hash==='#translator'?7:0)

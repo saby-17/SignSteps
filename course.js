@@ -116,7 +116,7 @@ function award(module){
   const notice=$('#prize')||document.createElement('div')
   notice.id='prize';notice.setAttribute('role','status')
   notice.textContent=(gain>=3?'Daily +3 💎  ':'')+(gain%3?'Live +1 💎  ':'')+'· 🔥 '+db.streak+' day streak'
-  document.body.append(notice);clearTimeout(notice.timer);notice.timer=setTimeout(()=>notice.remove(),3400)
+  celebrateReward();document.body.append(notice);clearTimeout(notice.timer);notice.timer=setTimeout(()=>notice.remove(),3400)
  }
  return gain
 }
@@ -128,6 +128,7 @@ function claim(i){
  if(!stats(i).clear)return
  let p=record();p.chests??={};p.chests[i]=true;save();mapPage()
 }
+let trailObserver
 function mapPage(){
  if(db.lastDay==null||db.lastDay<localDay()-1)db.streak=0
  let ch=chapters(),p=record(),a=ch.map((_,i)=>stats(i)),count=a.filter(s=>s.clear).length
@@ -138,10 +139,10 @@ function mapPage(){
  const path=chunks.map((len,u)=>{
  let start=off;off+=len
  return `<section class=unit><div class=banner><div><small>Section 1, Unit ${u+1} · ${db.lang}</small><h2>${titles[u]}</h2></div><span>${a.slice(start,off).filter(x=>x.clear).length} / ${len}</span></div>
- <div class=trail>${!u?'<canvas id=portrait width=480 height=320 aria-label="Your tutor"></canvas>':''}
+ <div class=trail>${landscape(u)}${!u?'<canvas id=portrait width=480 height=320 aria-label="Your tutor"></canvas>':''}
  ${ch.slice(start,off).map(([name],j)=>{
  let i=start+j,done=a[i].clear,locked=!unlock(i),chest=j===2,bonus=chest||j===1
- return `<div class="step s${j}"><button class="node ${done?'done':locked?'locked':'open'}" ${locked?'disabled':'onclick="enter('+i+')"'} aria-label="${name}, ${a[i].n} of ${a[i].size} practised">${i===current?'<b class=start>Start</b>':''}${done?'★':locked?'◆':i+1}</button><div>${name}</div></div>
+ return `<div class="step s${j}"><button class="node ${done?'done':locked?'locked':'open'}" ${locked?'disabled':'onclick="enter('+i+')"'} aria-label="${name}, ${a[i].n} of ${a[i].size} practised">${i===current?'<b class=start>'+(a[i].n?'Resume':'Start')+'</b>':''}${done?'★':locked?lockIcon():i+1}</button><div>${name}</div></div>
  ${bonus?'<div class="step extra s'+(j+1)+'"><button class="node '+(!done?'locked':'open')+'" '+(!done?'disabled':'onclick="'+(chest?'claim('+i+')':'chapter='+i+';mode=\'read\';show(1)')+'"')+' aria-label="'+(chest?'Reward chest':'Practice')+'">'+(chest?p.chests?.[i]?'✓':'🎁':'↻')+'</button><div>'+(chest?p.chests?.[i]?'Collected':'Chest · 10 gems':'Practice')+'</div></div>':''}`
  }).join('')}</div></section>`
  }).join('')
@@ -151,6 +152,7 @@ function mapPage(){
  <div class=card><h2>${count<3?'🔒':'🏆'} Leaderboards</h2><p>${count<3?'Clear '+(3-count)+' more chapter'+(count===2?'':'s')+' to unlock.':'Unlocked · Rankings coming soon.'}</p><progress max=3 value=${Math.min(3,count)}></progress></div>
  <div class=card><h2>How to progress</h2><p>Score 4/5 on a chapter test to unlock the next one. Individual practice ticks stay separate. Hearts refill daily and never block practice.</p>${btn('Camera practice','cameraPage()','wide')}</div></aside></div>`
  placeCamera()
+ connectTrail()
  model($('#portrait'),db.lang==='ISL'?'A':'5',1,500,!db.avatar,palette[db.tone],0,false,false)
 }
 function enter(i,x,cam=false){
@@ -242,7 +244,7 @@ function resumeCourse(){
 }
 function resumeCard(){
  const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
- return '<section class="panel resume"><small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x?label(x):'Chapter test')+' →','resumeCourse()','primary wide')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+ return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x?label(x):'Chapter test')+' →','resumeCourse()','primary wide')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
 }
 function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)
@@ -263,4 +265,48 @@ function saveScore(){
   if(p.scores[i]>=4&&i+1<chapters().length){p.last=i+1;p.cursor=null}
  }
  save()
+}
+
+function practiceRing(a){
+ const n=Math.round(a.n*100/a.size)
+ return '<div class=practiceRing aria-label="'+n+' percent practised"><svg viewBox="0 0 80 80" aria-hidden=true><circle cx=40 cy=40 r=34/><circle pathLength=100 stroke-dasharray="'+n+' 100" cx=40 cy=40 r=34/></svg><strong>'+n+'%</strong></div>'
+}
+function lockIcon(){
+ return '<svg aria-hidden=true width=24 height=27 viewBox="0 0 24 27"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x=2 y=11 width=20 height=15 rx=4 fill="currentColor"/><path d="M12 17v3" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/></svg>'
+}
+function landscape(u){
+ const stars=Array.from({length:15},(_,i)=>'<i style="left:'+((i*47+u*17+3)%96)+'%;top:'+((i*23+7)%88)+'%;animation-delay:-'+i*.43+'s">✦</i>').join('')
+ const trees=[14,50,86,497,540,582].map((x,i)=>'<path transform="translate('+x+' 170) scale('+[1,.7,.5,.55,.8,1][i]+')" d="M0-92 -18-53 -10-53 -25-22 -14-22 -31 8 31 8 14-22 25-22 10-53 18-53Z"/>').join('')
+ const scenery='<svg class=foothills viewBox="0 0 600 175" preserveAspectRatio="none"><path fill="var(--ridge)" d="M0 28 83 111 158 47 259 138 360 118 500 19 600 103V175H0Z"/><path fill="var(--peak)" d="M117 82 158 47 200 85 170 72 158 83 146 69ZM450 54 500 19 547 59 506 45 494 55 483 42Z"/><path fill="var(--hill)" d="M0 84Q76 75 208 133T600 62V175H0Z"/><g fill="var(--trees)">'+trees+'<path d="M0 128Q137 163 298 153T600 127V175H0Z"/></g></svg>'
+ const balloon='<svg class=balloon viewBox="0 0 100 135"><path d="M35 87 41 110H59L65 87" stroke="var(--muted)" fill="none" stroke-width="3"/><rect x=36 y=104 width=28 height=19 rx=6 fill="var(--basket)"/><path d="M50 2C-2 2-16 50 36 93H64C116 50 102 2 50 2" fill="var(--coral)"/><path d="M50 2C18 3 16 55 43 93H57C84 55 82 3 50 2" fill="var(--sun)"/><path d="M50 2Q37 43 48 93H52Q63 43 50 2" fill="var(--coral)"/><path d="M15 37Q21 19 34 15" stroke="var(--shine)" stroke-linecap="round" stroke-width="6" fill="none"/></svg>'
+ return '<div class=scenery aria-hidden=true>'+stars+'<div class=orbit></div>'+scenery+(u?balloon:'')+'</div><svg class=route aria-hidden=true><path/></svg>'
+}
+function connectTrail(){
+ if(typeof ResizeObserver==='undefined')return
+ trailObserver?.disconnect()
+ trailObserver=new ResizeObserver(changes=>{
+  for(const {target} of changes){
+   if(!target.isConnected)continue
+   const nodes=target.querySelectorAll('.node')
+   let d='',prev
+   for(const n of nodes){
+    const x=n.parentElement.offsetLeft+n.offsetLeft+n.offsetWidth/2
+    const y=n.parentElement.offsetTop+n.offsetTop+n.offsetHeight/2
+    if(prev){
+     const mid=(prev.y+y)/2
+     d+=' C'+prev.x+' '+mid+' '+x+' '+mid+' '+x+' '+y
+    }else d='M'+x+' '+y
+    prev={x,y}
+   }
+   target.querySelector('.route path').setAttribute('d',d)
+  }
+ })
+ document.querySelectorAll('.trail').forEach(t=>trailObserver.observe(t))
+}
+function celebrateReward(){
+ if(!effectsOn||!document.documentElement||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)return
+ const bits=document.createElement('div')
+ bits.className='confetti';bits.setAttribute('aria-hidden','true')
+ bits.innerHTML=Array.from({length:24},(_,i)=>'<i style="--drift:'+((i*37)%91-45)+'vw;animation-delay:'+((i*13)%9)/25+'s"></i>').join('')
+ document.body.append(bits);setTimeout(()=>bits.remove(),2000)
 }
