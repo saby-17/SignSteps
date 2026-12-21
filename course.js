@@ -92,9 +92,10 @@ function initPath(){
  for(let x of alphabet)if(db.robotSteps?.[x])db.paths.ASL.done['0-'+x]=db.robotSteps[x]
  chapter=resumeIndex()
 }
+const passScore=3,starScore=4
 function stats(i){
- let path=record(),arr=chapters()[i][2],n=arr.filter(x=>path.done[markKey(i,x)]).length,score=path.scores[i]||0,clear=score>=4
- return {n,score,clear,size:arr.length,xp:n*10+score*5+(clear?25:0)}
+ let path=record(),arr=chapters()[i][2],n=arr.filter(x=>path.done[markKey(i,x)]).length,score=path.scores[i]||0,clear=score>=passScore,star=score>=starScore
+ return {n,score,clear,star,size:arr.length,xp:n*10+score*5+(star?25:0)}
 }
 function xp(){return chapters().reduce((sum,c,i)=>sum+stats(i).xp,0)}
 function diamonds(){
@@ -142,7 +143,7 @@ function mapPage(){
  <div class=trail>${landscape(u)}${!u?'<canvas id=portrait width=480 height=320 aria-label="Your tutor"></canvas>':''}
  ${ch.slice(start,off).map(([name],j)=>{
  let i=start+j,done=a[i].clear,locked=!unlock(i),chest=j===2,bonus=chest||j===1
- return `<div class="step s${j}"><button class="node ${done?'done':locked?'locked':'open'}" ${locked?'disabled':'onclick="enter('+i+')"'} aria-label="${name}, ${a[i].n} of ${a[i].size} practised">${i===current?'<b class=start>'+(a[i].n?'Resume':'Start')+'</b>':''}${done?'★':locked?lockIcon():i+1}</button><div>${name}</div></div>
+ return `<div class="step s${j}"><button class="node ${done?'done':locked?'locked':'open'}" ${locked?'disabled':'onclick="enter('+i+')"'} aria-label="${name}, ${a[i].n} of ${a[i].size} practised">${i===current?'<b class=start>'+(a[i].n?'Resume':'Start')+'</b>':''}${a[i].star?'★':done?'✓':locked?lockIcon():i+1}</button><div>${name}</div></div>
  ${bonus?'<div class="step extra s'+(j+1)+'"><button class="node '+(!done?'locked':'open')+'" '+(!done?'disabled':'onclick="'+(chest?'claim('+i+')':'chapter='+i+';mode=\'read\';show(1)')+'"')+' aria-label="'+(chest?'Reward chest':'Practice')+'">'+(chest?p.chests?.[i]?'✓':'🎁':'↻')+'</button><div>'+(chest?p.chests?.[i]?'Collected':'Chest · 10 gems':'Practice')+'</div></div>':''}`
  }).join('')}</div></section>`
  }).join('')
@@ -150,7 +151,7 @@ function mapPage(){
  <div class=card><div class=bar><h2>Live play</h2><small>★ ${stars}</small></div><div class=scenes>${scenes.map((s,i)=>btn('<span>'+['☕','🎟️','🧠'][i]+'</span>'+s,'show(5);beginLive('+i+')')).join('')}</div>${btn('Live play →','show(5)','primary wide')}${btn('Sign together','openCall()','wide')}</div>
  ${rewardCard()}<div class=card><h2>Daily quests</h2><strong>🎯 ${scenes[today.kind]}</strong><p>${today.done?'✓ Complete · 5 bonus stars':today.kind===2?'Finish round 3 for 5 bonus stars.':'Finish this scene for 5 bonus stars.'}</p><progress max=1 value=${+today.done}></progress><p>${stars} live stars earned</p></div>
  <div class=card><h2>${count<3?'🔒':'🏆'} Leaderboards</h2><p>${count<3?'Clear '+(3-count)+' more chapter'+(count===2?'':'s')+' to unlock.':'Unlocked · Rankings coming soon.'}</p><progress max=3 value=${Math.min(3,count)}></progress></div>
- <div class=card><h2>How to progress</h2><p>Score 4/5 on a chapter test to unlock the next one. Individual practice ticks stay separate. Hearts refill daily and never block practice.</p>${btn('Camera practice','cameraPage()','wide')}</div></aside></div>`
+ <div class=card><h2>How to progress</h2><p>Score 3/5 to unlock the next chapter. Earn a star at 4/5. Next skips to the next sign. Camera matches and confirmed self-practice earn practice ticks. Hearts refill daily and never block practice.</p>${btn('Camera practice','cameraPage()','wide')}</div></aside></div>`
  placeCamera()
  connectTrail()
  model($('#portrait'),db.lang==='ISL'?'A':'5',1,500,!db.avatar,palette[db.tone],0,false,false)
@@ -222,14 +223,18 @@ function nextRound(){
  if(++round<5)return question()
  cancelAnimationFrame(filmFrame)
  saveScore();let i=mode==='word'?3:chapter,before=quizBefore
- main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+(stats(i).clear?'★ Chapter cleared!': 'Score 4/5 for a star.')+'</h2>'+(mode==='read'&&stats(i).clear&&i+1<chapters().length?btn('Continue →','resumeCourse()','primary wide'):'')+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+btn('Review','enter('+i+')')+'</div>'
+ const best=stats(i),next=chapters()[i+1]
+ const headline=mode==='give'?'Take a Read a sign test to advance.':best.star?'★ Chapter cleared!':best.clear?'✓ Chapter passed · 4/5 earns a star.':'Score 3/5 to pass and 4/5 for a star.'
+ const forward=mode==='read'&&best.clear&&next?btn('Next chapter · '+next[0]+' →','enter('+(i+1)+')','primary wide'):''
+ scrollTo(0,0)
+ main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+headline+'</h2>'+forward+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+btn('Review','enter('+i+')')+'</div>'
  placeCamera()
 }
 
 function resumeIndex(){
  const p=record(),all=chapters()
  let i=all[p.last]?p.last:0
- while(i<all.length-1&&stats(i).score>=4)i++
+ while(i<all.length-1&&stats(i).clear)i++
  return i
 }
 function continuation(){
@@ -244,7 +249,7 @@ function resumeCourse(){
 }
 function resumeCard(){
  const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
- return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x?label(x):'Chapter test')+' →','resumeCourse()','primary wide')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+ return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
 }
 function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)
@@ -262,7 +267,7 @@ function saveScore(){
  if(mode==='read'){
   if(i!==p.last)p.cursor=null
   p.last=i
-  if(p.scores[i]>=4&&i+1<chapters().length){p.last=i+1;p.cursor=null}
+  if(stats(i).clear&&i+1<chapters().length){p.last=i+1;p.cursor=null}
  }
  save()
 }

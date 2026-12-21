@@ -31,6 +31,24 @@ function boot(){
  assert.equal(a.run('continuation().i'),1);assert.equal(a.run('stats(0).n'),0)
  a.run("lang.value='ISL';lang.onchange()");assert.equal(a.run('continuation().i'),0)
  assert(a.run("directoryData().some(e=>e.word==='GOOD MORNING')"))
+ // Existing ISL save from before the pass threshold changed.
+ a.run("enter(0,'Z');record().scores[0]=3;save()")
+ a=boot()
+ assert(a.run("db.lang==='ISL'&&chapter===1&&unlock(1)&&!stats(0).star&&stats(0).n===0"))
+ assert(a.el('main').innerHTML.includes('Continue · Number 0'))
+ a.run("resumeCourse()")
+ assert(a.run("chapter===1&&sequence==='0'"))
+ for(const lang of ['ASL','ISL']){
+  for(const score of [2,3,4,5]){
+   a.run("db.lang='"+lang+"';record().scores={};enter(0,'Z');mode='read';show(1);round=4;total="+score+";nextRound()")
+   assert.equal(a.run('unlock(1)'),score>=3)
+   assert.equal(a.run('stats(0).star'),score>=4)
+   assert.equal(a.el('main').innerHTML.includes('Next chapter · Numbers'),score>=3)
+   a=boot()
+   assert.equal(a.run('continuation().i'),score>=3?1:0)
+  }
+ }
+ console.log('Existing Z cursor, graded chapter results and reload passed')
  a.run("lang.value='ASL';lang.onchange()");assert.equal(a.run('continuation().i'),1)
  a.run("startChat();$('#chatInput').value='Hello'");await a.run('sendChat()')
  assert.equal(a.run('chat.turns'),1);assert.equal(a.run('sequence[0]'),'+')
