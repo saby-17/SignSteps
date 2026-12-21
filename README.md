@@ -52,3 +52,9 @@ signInfo in course.js distinguishes source checks from fluent signer validation.
 - ASL manual alphabet https://www.handspeak.com/learn/408/ and https://www.lifeprint.com/asl101/fingerspelling/fingerspelling.htm
 - ASL digits https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm
 - ASL word references under https://www.lifeprint.com/asl101/pages-signs/ include h/hello.htm, s/sorry.htm, p/please.htm, w/water.htm, e/eat.htm, y/yes.htm, n/no.htm, t/thankyou.htm and m/momdad.htm.
+
+## ISL sign reels
+
+Select ISL on Learn and open Sign reels. Nine original experimental avatar demonstrations use the movement guides at https://usesignify.org/learn/basics and https://usesignify.org/learn/phrases. These studies require fluent signer review and are separate from graded lessons. Guess the sign tests visual recognition. Camera comparison is manual.
+
+Daily phrases maps nine prompts to the original SignSetu reel at https://www.instagram.com/reel/Dg7eRGNhQwo/ . Instagram loads only after the user requests the embed. No video is bundled. Browser settings or Instagram may restrict playback. Practice ticks are stored separately per set, included in progress backups, and never unlock course chapters.

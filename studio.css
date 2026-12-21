@@ -263,3 +263,26 @@ header{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
 @media(max-width:359px){.logo i{display:none}#effects{font-size:13px}}
 :root[data-effects=off] *,:root[data-effects=off] *::before,:root[data-effects=off] *::after{animation:none!important;transition:none!important}
 @media(prefers-reduced-motion:reduce){*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ISL mini lessons */
+.reelLaunch{color:var(--gold);margin:12px 0}
+.reelLab{max-width:830px;margin:auto;padding:18px 0 36px}
+.reelLab .buttons{margin:14px 0}
+.reelLab .wide{margin:6px 0}
+.reelTiles,.tileMap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(6px,1.5vw,14px)}
+.reelTiles .signTile{display:flex;align-items:center;flex-direction:column;padding:0;overflow:hidden;text-transform:none;font-size:clamp(13px,2vw,17px);letter-spacing:0;line-height:1.2}
+.signTile canvas,#reelTutor{width:100%;display:block;background:var(--grey);border-radius:10px}
+.signTile span{font-size:2em;padding-top:12px}
+.signTile strong{margin:auto;padding:10px 3px}
+.signTile.playing{border-color:var(--green);box-shadow:0 4px 0 var(--deep)}
+.reelPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.reelPair iframe{width:100%;height:530px;border:none;background:var(--grey)}
+.tileMap{gap:3px;width:74px;margin:10px auto}
+.tileMap i{background:var(--line);height:19px;border-radius:4px}
+.tileMap .target{background:var(--green)}
+.reelLab a{color:var(--blue)}
+@media(max-width:720px){
+ .reelPair{grid-template-columns:minmax(0,1fr);gap:6px}
+ .reelLab .buttons button{padding:9px;font-size:11px}
+ .reelPair .panel{padding:8px}
+}

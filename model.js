@@ -55,7 +55,7 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  function chain(pts,r,col){for(let i=0;i<pts.length;i++){orb(pts[i],r*.84,col);if(i)link(pts[i-1],pts[i],r,col)}}
  function arc(x,y,z,sx,sy,start,end,r,col){let arr=[];for(let i=0;i<=12;i++){let a=blend(start,end,i/12);arr.push([x+sx*cos(a),y+sy*sin(a),z])}chain(arr,r,col)}
  function ease(a,b){let k=Math.max(0,Math.min(1,(t-a)/(b-a)));return k*k*(3-2*k)}
- const indian=db.lang==='ISL',digit=/[0-9]/.test(L),customHands=indian&&!digit?indianHands(L,t):[]
+ const indian=db.lang==='ISL',digit=/[0-9]/.test(L),customHands=L.startsWith(':')?reelHands(L,t):indian&&!digit?indianHands(L,t):[]
  const raise=ease(0,.29),p=digit?digitPose(+L,t):handPose(L,t),dynamic=!indian&&'JZ'.includes(L),lower=!indian&&'PQ'.includes(L)
  let wrist=[blend(249,lower?132:137,raise),blend(309,lower?146:'GH'.includes(L)?171:267,raise),155]
  let scale=(full?.78:1.04)*(.73+.27*raise)
@@ -173,9 +173,9 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  }
  if(rest&&!detail)hands=[]
  if(!detail){
- const cheerful=smiles||win||L==='+'||L==='~'||db.mood===1,concern=L==='-'&&!win
+ const cheerful=[':hello',':bye',':morning',':thanks'].includes(L)||smiles||win||L==='+'||L==='~'||db.mood===1,concern=(L==='-'||L===':sorry')&&!win
  const lift=concern?-.8:cheerful?1:db.mood===2?0:.46
- const cx=348+(attentive?4*sin(time*.002):1.4*breath),cy=147+1.8*breath+nod*10*sin(nod*7)-(win?sin(win*Math.PI*3)**2*10:0)+(L==='!'?5*sin(t*12)*raise:0)
+ const cx=348+(attentive?4*sin(time*.002):1.4*breath),cy=147+1.8*breath+nod*10*sin(nod*7)-(win?sin(win*Math.PI*3)**2*10:0)+((L==='!'||L===':yes')?5*sin(t*12)*raise:0)
  const cloth=female?0x85776e:trim,shadow=female?0x462638:0x231e29
  ball(cx,392,-28,119,145,79,cloth)
  ball(cx,300,-42,113,46,55,cloth)
@@ -240,7 +240,7 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
 
  for(let s of [-1,1]){
   let x=cx+s*32,y=cy+1
-  let brow=cy-24-(session&&session.kind===3&&L==='^'&&!attentive?6:0)-(attentive?5+2*breath:0)-5*Math.sin(t*Math.PI)-(cheerful?3:0)-(db.mood===2?6:0)
+  let brow=cy-24-(L===':how'?8*raise:0)-(session&&session.kind===3&&L==='^'&&!attentive?6:0)-(attentive?5+2*breath:0)-5*Math.sin(t*Math.PI)-(cheerful?3:0)-(db.mood===2?6:0)
   chain([[x-s*15,brow+(concern?-6:1),78],[x,brow-3,75],[x+s*14,brow+2,66]],3.1,shadow)
   if(blink||win&&win<.7)arc(x,y+5,84,14,7,3.22,6.20,2.3,shadow)
   else{

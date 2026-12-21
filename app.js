@@ -44,6 +44,7 @@ db.robotSteps??={};for(let key of alphabet)if(data.robotSteps?.[key] && !db.robo
   db.paths[l].last=a.last
   if(chaptersFor(l)[a.last][2].includes(a.cursor))db.paths[l].cursor=a.cursor
  }
+ for(const [key,v] of Object.entries(a.reels||{}))if(/^[01]-[0-8]$/.test(key)&&v===true)(db.paths[l].reels??={})[key]=true
  for(let [i,v] of Object.entries(a.chests||{}))if(/^\d{1,2}$/.test(i)&&v===true)(db.paths[l].chests??={})[i]=true
  if(a.mission===dailyMission().date)db.paths[l].mission=a.mission
  for(let k of ['liveStars','chats','ladder'])if(Number.isSafeInteger(a[k]))db.paths[l][k]=Math.max(db.paths[l][k]||0,a[k])
@@ -299,6 +300,7 @@ function placeCamera(){
  const guide=main.querySelector('#studio .guide')
  const sidebar=main.querySelector('.dashboard aside')
  const target=main.querySelector('#trybox, #cam')
+ if(main.querySelector('#reelMirror')){main.querySelector('#reelMirror').append(cameraBox);return}
  if(target)target.before(cameraBox)
  else if(guide)guide.append(cameraBox)
  else if(sidebar)sidebar.prepend(cameraBox)

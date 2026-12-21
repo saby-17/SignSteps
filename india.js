@@ -93,3 +93,47 @@ function indianHands(L,t){
  }
  return hands
 }
+
+// Standalone ISL phrase studies. Coordinates target the tutor's face and torso.
+// Reference guides: https://usesignify.org/learn/basics and /learn/phrases
+function reelHands(code,t){
+ const hands=[],smooth=(a,b)=>{const x=Math.max(0,Math.min(1,(t-a)/(b-a)));return x*x*(3-2*x)}
+ const up=smooth(0,.34),go=smooth(.4,.91),wave=sin(go*4*Math.PI)
+ function add(side,pose,x,y,yaw,roll=0,pitch=0,z=135,anchor=null){
+  const p=handPose(pose==='spread'?'B':pose,1),scale=.56
+  if(pose==='spread'){
+   p.fingers[4]=handPose('L',1).fingers[4]
+   for(let i=0;i<4;i++)for(let j=1;j<=3;j++)p.fingers[i][j][0]+=(i-1.5)*j*6
+  }
+  if(code===':sorry')for(let i=0;i<3;i++)p.fingers[i]=handPose('S',1).fingers[i]
+  if(code===':morning'){
+   const closed=handPose('S',1)
+   p.fingers=p.fingers.map((f,i)=>f.map((v,j)=>lerp3(closed.fingers[i][j],v,smooth(.53,.84))))
+  }
+  if(code===':how'){
+   const index=handPose('Z',1),thumb=[[30,-24,10],[56,-65,13],[63,-111,15],[62,-156,14]]
+   p.fingers[4]=thumb
+   if(side===1)p.fingers=p.fingers.map((f,i)=>f.map((v,j)=>lerp3(index.fingers[i][j],v,go)))
+  }
+  function local([a,b,c]){
+   let v=b*cos(pitch)+c*sin(pitch),w=c*cos(pitch)-b*sin(pitch)
+   let u=a*cos(yaw)+w*sin(yaw)
+   return [side*(u*cos(roll)-v*sin(roll))*scale,(u*sin(roll)+v*cos(roll))*scale,(w*cos(yaw)-a*sin(yaw))*scale]
+  }
+  const tip=anchor==null?[0,0,0]:local(p.fingers[anchor][3])
+  const wrist=lerp3([348-side*105,466,90],[x-tip[0],y-tip[1],z-tip[2]],side===-1&&code===':how'?go:up)
+  hands.push({p,scale,wrist,rot:q=>local(q).map((v,i)=>v+wrist[i])})
+ }
+ switch(code){
+ case ':hello':add(1,'B',275-118*go,98+32*go,.64,1.12-.75*go,.1,132+58*go,2);break
+ case ':palms':for(let s of [1,-1])add(s,'B',348-s*(14+32*(1-go)),357,1.56);break
+ case ':thanks':add(1,'B',343-72*go,217+70*go,Math.PI,.8,.16+.76*go,124+96*go,2);break
+ case ':sorry':for(let s of [1,-1])add(s,'F',348-s*(93+16*go),190+168*go,1.4,.25,0,105,3);break
+ case ':yes':add(1,'S',207,252,.85,0,1.27*(1-cos(4*Math.PI*go))/2);break
+ case ':bye':add(1,'spread',193,193,0,wave*.39);break
+ case ':morning':add(1,'spread',192,355-177*go,0,-.15+.15*go);break
+ case ':excuse':add(1,'O',334,328-103*go,1.52,.55,0,154,3);break
+ case ':how':add(1,'S',272,301,0,-.36*go,1.12*(1-go),186);add(-1,'S',424,301,0,-.36);break
+ }
+ return hands
+}

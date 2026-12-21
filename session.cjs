@@ -106,3 +106,25 @@ for(const lang of ['ISL','ASL']){
  assert.equal(restored.run('resumeIndex()'),n-1)
 }
 console.log('Sequential chapter locks, skipped progress and test selector passed')
+
+const reels=boot()
+reels.el('#reelMirror').append=()=>{}
+reels.run("db.lang='ISL';record().scores={};initPath();show(0)")
+assert(reels.el('main').innerHTML.includes('Sign reels'))
+reels.run("reelPage()")
+assert.equal((reels.el('main').innerHTML.match(/class="signTile"/g)||[]).length,9)
+for(let i=0;i<9;i++){
+ for(const t of [0,.35,.62,.9,1]){
+  const xyz=reels.run('model($("#tile0"),shortSigns['+i+'][0],'+t+',500,true,"#246abb",0,false,true,0,0,true)')
+  assert(xyz.length===([1,3,7].includes(i)?2:1))
+  assert(xyz.flat(3).every(Number.isFinite))
+ }
+ reels.run('reelPage(0,'+i+')')
+ assert(reels.el('main').innerHTML.includes('reelTutor'))
+ reels.run('reelPage(1,'+i+')')
+ assert(reels.el('main').innerHTML.includes('Open original reel'))
+}
+reels.run("reelPage(0,3,true);answerReel(3,{});db.rewards['day:'+localDay()]=true;reelPage(0,3);markReel()")
+assert(reels.el('#reelResult').textContent.includes('How are you?'))
+assert(boot().run("record().reels['0-3'] && !unlock(1)"))
+console.log('Reel grid, avatar poses, phrase links, quiz and separate practice marks passed')
