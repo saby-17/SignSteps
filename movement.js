@@ -23,6 +23,7 @@ const movement=(()=>{
   last=null
   if(frames.length<6||time-frames[0].t<240)return
   for(let [label,recogniser] of registry){
+   if(prompted.has(label))continue
    const confidence=clamp(recogniser(frames,hints))
    if(confidence>0&&(!last||confidence>last.confidence))last={label,confidence}
   }
@@ -121,7 +122,48 @@ const movement=(()=>{
  }
  register('HELLO',list=>byFace(list,false))
  register('EAT',list=>byFace(list,true))
- return {register,push,letter:now=>now-hints.time<260?hints.letter:null,result:()=>last,reset,load,has:name=>registry.has(name),get state(){return state}}
+ // Camera-space proxies for contact. Only used for prompted practice.
+ function wordMotion(list,name){
+  const end=list.at(-1),face=end.face
+  if(!face)return 0
+  const xy=(f,i)=>[(f.raw[i].x-face.x)/face.size,(f.raw[i].y-face.y)/(f.aspect*face.size)]
+  const circle=name==='SORRY'||name==='PLEASE',water=name==='WATER',thanks=name==='THANK YOU'
+  const i=circle?9:water?8:thanks?12:4
+  const target=name==='DAD'?(face.top-face.y)/(end.aspect*face.size)+.08:name==='MOM'?.21:0
+  let path=[]
+  for(const f of list){
+   const p=f.p,mask=fingers(p).map(Number).join(''),[x,y]=xy(f,i)
+   const valid=name==='SORRY'?mask==='0000'&&dist(p[4],p[5])<.95:water?mask==='1110'&&dist(p[8],p[16])>.38:
+    mask==='1111'&&(circle||thanks?dist(p[8],p[20])<1.5:dist(p[8],p[20])>.78&&dist(p[4],p[5])>.47)
+   if(!valid||!f.face||circle&&(Math.abs(x)>.95||y<.45||y>2.3)){path=[];continue}
+   path.push({x,y,d:Math.hypot(x,y-target),t:f.t})
+  }
+  if(path.length<6||end.t-path[0].t<230)return 0
+  const last=path.at(-1)
+  if(circle){
+   const mid=k=>(Math.min(...path.map(v=>v[k]))+Math.max(...path.map(v=>v[k])))/2
+   const cx=mid('x'),cy=mid('y')
+   let angle=0,prev
+   for(const v of path){
+    if(Math.hypot(v.x-cx,v.y-cy)<.085)return 0
+    const a=Math.atan2(v.y-cy,v.x-cx)
+    if(prev!=null)angle+=Math.atan2(Math.sin(a-prev),Math.cos(a-prev))
+    prev=a
+   }
+   return clamp(Math.abs(angle)/(2*Math.PI))
+  }
+  if(thanks)return path.some(v=>v.d<.33&&last.y-v.y>.23&&last.d-v.d>.32&&last.t-v.t>180)?.82:0
+  if(last.d>.32)return 0
+  let taps=0,away=false
+  for(const v of path){
+   if(v.d>.33)away=true
+   if(away&&v.d<.26){taps++;away=false}
+  }
+  return taps>=(water?2:1)?.84:0
+ }
+ const prompted=new Set(['SORRY','PLEASE','WATER','THANK YOU','MOM','DAD'])
+ for(const name of prompted)register(name,list=>wordMotion(list,name))
+ return {practice:name=>prompted.has(name)?(frames.length>=6?wordMotion(frames,name):0):last?.label===name?last.confidence:0,register,push,letter:now=>now-hints.time<260?hints.letter:null,result:()=>last,reset,load,has:name=>registry.has(name),get state(){return state}}
 })()
 if(typeof module!=='undefined')module.exports=movement
 function motionLesson(){return view!==5&&sequence.length===1&&moving(sequence)}
@@ -129,15 +171,14 @@ function canMove(){return motionLesson()&&movement.has(label(sequence))}
 function motionHint(){
  return !canMove()?'Watch and copy · live framing, self-checked movement.':'Trace the movement in one smooth action. Match threshold 70%.'
 }
-function motionCoach(hands,msg){
- const target=label(sequence),r=movement.result(),bar=$('#confidence')
- if(!canMove()||movement.state==='fallback'&&'JZ'.includes(target)||'+^'.includes(sequence)&&!faceFinder){
-  return guideReview(hands,480,360,msg,true)
- }
- if(movement.state==='loading'&&'JZ'.includes(target)){msg.textContent='Loading ASL letter model…';return false}
- const score=r?.label===target?r.confidence:0
+function needsAnchor(k){return '+^-%=~@#'.includes(k)||db.lang==='ISL'&&k==='I'}
+function motionCoach(hands,msg,w,h,face){
+ const k=sequence[coachStep],target=label(k),bar=$('#confidence')||$('#hold')
+ if(!movement.has(target)||needsAnchor(k)&&!faceFinder)return guideReview(hands,w,h,msg,true)
+ const score=hands.length===1&&(!needsAnchor(k)||face)?movement.practice(target):0
  if(bar)bar.value=Math.floor(score*100)
- msg.textContent=hands.length===1?target+' · motion confidence '+Math.floor(score*100)+'% · '+(r&&r.label!==target?'Try again.':'Follow the arrow.'):'Show one hand to begin.'
- if(score>=.7){finishRobot(true);return true}
+ msg.dataset.state=score>=.7?'hold':'info'
+ msg.textContent=target+' · '+(hands.length!==1?'Show one hand.':needsAnchor(k)&&!face?'Keep your face and hand in view.':Math.floor(score*100)+'% motion match · '+explanation(k)[2])
+ if(score>=.7)return advanceCheck(msg)
  return false
 }

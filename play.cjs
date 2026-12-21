@@ -6,6 +6,40 @@ for(let lang of ['ASL','ISL']){
  db.lang=lang
  assert.deepEqual(planText('Hello Thank you 12').map(t=>t.code),lang==='ASL'?['+','~','12']:['HELLO','THANK','YOU','12'])
  const rows=directoryData()
+ for(const item of chapters().flatMap(c=>c[2])){
+  sequence=item
+  assert(graded(),lang+' '+item)
+  for(const k of item){
+   if(moving(k)){assert(movement.has(label(k)));continue}
+   assert.notEqual(lessonGuide([],480,360,k),'match')
+   const bad=Array(21).fill({x:NaN,y:.4})
+   assert.notEqual(lessonGuide(lang==='ISL'&&pairedISL.includes(k)?[bad,bad]:[bad],480,360,k),'match')
+  }
+ }
+ if(lang==='ISL'){
+  const hand=Array.from({length:21},()=>({x:.35,y:.65}))
+  for(let i of [5,9,13,17]){
+   const x=.415-(i-5)*.01
+   for(let j=0;j<4;j++)hand[i+j]={x,y:[.46,.4,.44,.51][j]}
+  }
+  hand[2]={x:.404,y:.53};hand[4]={x:.497,y:.385}
+  const other=hand.map(p=>({...p,x:1-p.x}))
+  const check=(...hands)=>lessonGuide(hands,480,360,'A')
+  assert.equal(check(hand,other),'match')
+  assert.equal(check(other,hand),'match')
+  assert.notEqual(check(hand),'match')
+  assert.match(check(hand,other.map(p=>({...p,x:p.x+.12}))),/tips/)
+  const open=hand.map((p,i)=>i>=5?{x:p.x,y:.46-(i-5)%4*.065}:p)
+  assert.match(check(open,other),/Curl/)
+  sequence='AA';coachStep=0;resetReview();prior=''
+  const msg={dataset:{}}
+  coach([hand,other],480,360,msg)
+  since-=340;hit=3;coach([hand,other],480,360,msg)
+  assert.equal(coachStep,1)
+  coach([hand,other],480,360,msg);assert.match(msg.textContent,/Lower/)
+  coach([],480,360,msg);assert(!review.release)
+  console.log('ISL A, hand order, missing hands, open palm, spacing and repeat checks passed')
+ }
  for(let k of alphabet)assert(rows.some(e=>e.group===k))
  for(let x of [...chapters().flatMap(c=>c[2]),...callWords(),...(lang==='ASL'?Object.keys(basics):[])]){
   const row=rows.find(e=>e.x===x);assert(row);assert.equal(row.group,isNaN(+label(x)[0])?label(x)[0]:'#')

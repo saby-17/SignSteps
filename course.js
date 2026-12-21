@@ -171,7 +171,7 @@ function cameraPage(){
 }
 function cameraMenu(){
  stop()
- $('#trybox').innerHTML='<div class=camarea id=cam><b>'+label(sequence)+' · '+(canMove()?'Live motion check':graded()?'Live handshape check':'Live guidance')+'</b><p>'+(motionLesson()?motionHint():graded()?'Orange = adjust. Green = hold briefly. Check palm direction and movement yourself.':'Check framing live and compare each pose with your tutor.')+'</p><p class=muted>Allow camera access. HELLO and EAT use face position too. Both tracking views process frames on this device. Live mirror checks your signs without dots. Hand points hides your image.</p>'+btn('Live mirror','startCoach(false)','primary')+btn('Hand points only','startCoach(true)')+btn('Mirror only · no tracking','startCoach(false,false)')+(graded()?'':btn('Try live feedback','warmUp()','primary'))+btn('Cancel','practiceOptions()')+'<p class=muted>Live hints · '+checkList()+'</p></div>'
+ $('#trybox').innerHTML='<div class=camarea id=cam><b>'+label(sequence)+' · '+(canMove()?'Live motion check':graded()?'Live handshape check':'Live guidance')+'</b><p>'+(motionLesson()?motionHint():graded()?'Orange = adjust. Green = hold briefly. Compare palm direction with the tutor.':'Check framing live and compare each pose with your tutor.')+'</p><p class=muted>Allow camera access. Signs near the head or chest may use face position. Both tracking views process frames on this device. Live mirror checks your signs without dots. Hand points hides your image.</p>'+btn('Live mirror','startCoach(false)','primary')+btn('Hand points only','startCoach(true)')+btn('Mirror only · no tracking','startCoach(false,false)')+(graded()?'':btn('Try live feedback','warmUp()','primary'))+btn('Cancel','practiceOptions()')+'<p class=muted>Live hints · '+checkList()+'</p></div>'
  $('#trybox').scrollIntoView({block:'nearest'})
 }
 function explanation(x){
@@ -195,16 +195,16 @@ function progress(){
  let a=stats(chapter)
  $('#below').innerHTML='<div class=bar><h2>'+chapters()[chapter][0]+' · '+a.n+'/'+a.size+'</h2><div class=buttons>'+btn('← Chapters','show(0)')+btn('Chapter test','mode="read";show(1)'.replaceAll('"',"'"),'primary')+'</div></div><div class="keys '+(chapter===0?'':'words')+'">'+items().map((x,i)=>btn(label(x)+(record().done[markKey(chapter,x)]?'<sup>✓</sup>':''),'enter(chapter,items()['+i+'])',sequence===x?'active':'')).join('')+'</div><p class=note>Beta demonstrations await fluent instructor review. '+(db.lang==='ISL'?'Compare with the <a target=_blank href="https://cdnbbsr.s3waas.gov.in/s3f7e2b2b75b04175610e5a00c1e221ebb/uploads/2025/06/'+(chapter===1||chapter===4?'20250602595994688':'202506021220778202')+'.pdf">ISLRTC chart ↗</a>.':'')+'</p>'
 }
-function graded(){return !!sequence&&[...sequence].every(shapeFor)}
+function graded(){return !!sequence&&[...sequence].every(k=>moving(k)?movement.has(label(k)):reviewedCodes[db.lang].includes(k))}
 function practiceOptions(){stop();celebrate=0
- $('#trybox').innerHTML=btn(view===6?'Practise with camera':'Camera practice','cameraMenu()','primary wide cameraBtn')+btn('Self-check without camera','selfReview()','minor')+'<p class=muted>'+(motionLesson()?motionHint():graded()?'Live hints available · finger positions only.':'Live framing and finger cues · compare each shape.')+'</p>'
+ $('#trybox').innerHTML=btn(view===6?'Practise with camera':'Camera practice','cameraMenu()','primary wide cameraBtn')+btn('Self-check without camera','selfReview()','minor')+'<p class=muted>'+(motionLesson()?motionHint():graded()?'Live feedback for each step · experimental.':'Live framing and finger cues · compare each shape.')+'</p>'
 }
 function startCoach(mask,track=true){
  resetReview()
  hit=0;prior='';since=0;coachStep=0;playing=true;pos=0
- let checking=track&&graded()
- if(checking||track&&!motionLesson())pinStep()
- $('#trybox').innerHTML='<div class=camarea id=cam></div>'+(checking?'<p class=muted>Hold each shape for about a third of a second. Palm direction and movement are unchecked.</p>':btn('Replay slowly','slow=true;pos=0;playing=true'))+(track?reviewControls():'')+btn('Self-check','selfReview()')
+ let checking=track&&!motionLesson()
+ if(checking)pinStep()
+ $('#trybox').innerHTML='<div class=camarea id=cam></div>'+(checking?'<p class=muted>Hold each shape for about a third of a second. Follow each prompt. Check palm direction against the tutor.</p>':btn('Replay slowly','slow=true;pos=0;playing=true'))+(track?reviewControls():'')+btn('Self-check','selfReview()')
  camera(mask,track);if(!pinned)$('#cam').scrollIntoView({block:'nearest'})
 }
 function finishRobot(auto,reviewed=false){

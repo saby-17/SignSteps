@@ -54,10 +54,10 @@ async function camera(mask,track=true,reuse=null,reconnect=true){
 clearInterval(cameraWatch)
 if(reuse){cancelAnimationFrame(loop);token++;movement.reset()}else stop()
 let id=token
-const translating=view===7,call=view===5&&live?.kind===3,temporal=track&&(translating?trMode!=='Numbers':call||canMove()),faceState=call?live:{scanned:-Infinity}
-const useFace=temporal&&(translating?['Words','Auto'].includes(trMode):call||'+^'.includes(sequence))
-if(temporal&&db.lang==='ASL'&&(translating?['Letters','Auto'].includes(trMode):call||'JZ'.includes(sequence)))movement.load()
-$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&!motionLesson()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
+const translating=view===7,call=view===5&&live?.kind===3,temporal=track&&(translating?trMode!=='Numbers':call||view!==5&&[...sequence].some(moving)),faceState=call?live:{scanned:-Infinity}
+const useFace=track&&(translating?['Words','Auto'].includes(trMode):call||view!==5&&[...sequence].some(needsAnchor))
+if(temporal&&db.lang==='ASL'&&(translating?['Letters','Auto'].includes(trMode):call||/[JZ]/.test(sequence)))movement.load()
+$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal&&motionLesson()?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&!motionLesson()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
 let v=$('#cam video'),c=$('#cam canvas'),ctx=c.getContext('2d'),msg=$('#status')
 function retryButton(){
  if(!msg.isConnected||$('#cameraRetry'))return
@@ -147,12 +147,12 @@ else{if(useFace)locateFace(v,faceState)
 let now=performance.now(),result=tracker.detectForVideo(v,now),hands=result.landmarks
 c.latest=[hands,w,h]
 showFacing(hands,result.handednesses?.map(a=>a[0]),w,h)
-if(temporal&&(!call||live.phase==='listen'&&!live.release)){
+if(temporal&&(translating||call||moving(sequence[coachStep]))&&(!call||live.phase==='listen'&&!live.release)){
  const handed=result.handednesses?.[0]?.[0]?.categoryName
  movement.push(hands.length===1?hands[0]:null,now,handed,w/h,now-faceState.face?.at<720?faceState.face:null)
 }
 if(translating)trState.faceSeen=now-faceState.face?.at<720
-if((translating?translateFrame:view===5?liveCheck:coach)(hands,w,h,msg))return
+if(translating?translateFrame(hands,w,h,msg,now):view===5?liveCheck(hands,w,h,msg,now):coach(hands,w,h,msg,now-faceState.face?.at<720?faceState.face:null))return
 if(!c.hidden)paintHands(ctx,hands,w,h,msg)}
 errors=0;loop=requestAnimationFrame(draw)}catch(error){
  if(id!==token)return

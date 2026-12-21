@@ -13,7 +13,8 @@ function studioPanel(body,tag){
  function tick(now){
   let c=$('#film');if(!c)return
   const repeat=(view===0||view===6||view===2||view===3)&&!$('#hold')&&!celebrate
-  if(playing){pos=Math.min(1,pos+Math.min(100,now-last)/((sequence.length>1?sequence.length*(view===5?1250:view===7?1950:4000):view===5?2150:repeat?7300:4400)*(slow?2:1)));if(pos===1)playing=false}
+  if(playing){pos=Math.min(1,pos+Math.min(100,now-last)/((sequence.length>1?sequence.length*(view===5?1250:view===7?1950:4000):view===5?2150:repeat?7300:4400)*(slow?2:1)));if(pos===1&&!($('#hold')&&moving(sequence[coachStep])))playing=false}
+  if(playing&&$('#hold')&&moving(sequence[coachStep])&&pos*sequence.length>=coachStep+1)pos=coachStep/sequence.length
   last=now;$('#seek').value=Math.round(pos*1000)
   let bs=document.querySelectorAll('#studio .controls button')
   ;[playing?'Ⅱ Pause':pos>=1?'↻ Replay':'▶ Play','½ speed',side?'Front view' :'Side view',flip?'Right hand':'Left hand',zoom?'Full view':'Zoom in'].forEach((v,i)=>{if(bs[i].textContent!==v)bs[i].textContent=v;bs[i].classList.toggle('active',!![false,slow,side,flip,!zoom][i])})
@@ -102,7 +103,7 @@ const shapes={
  ISL:{L:'L',V:'V',1:'1',2:'V',3:'W',4:'4',5:'5',6:'I',8:'3'}
 }
 const shapeFor=x=>shapes[db.lang][x]
-const checkList=()=>Object.keys(shapes[db.lang]).filter(x=>isNaN(+x)).join(' ')+' · '+Object.keys(shapes[db.lang]).filter(x=>!isNaN(+x)).join(' ')
+const checkList=()=> 'A–Z · 0–9 · '+(db.lang==='ASL'?'10 word motions':'two-hand poses')
 let coachStep=0
 function shapeGuide(hands,w,h,target){
  if(hands.length!==1)return hands.length?'Show just one hand.':'Bring one hand into view.'
@@ -138,16 +139,29 @@ function shapeGuide(hands,w,h,target){
  return 'match'
 }
 function pinStep(){
- playing=false;pos=(coachStep+.94)/sequence.length
+ playing=moving(sequence[coachStep]);pos=(coachStep+(playing?0:.94))/sequence.length
 }
-function coach(hands,w,h,msg){
- if(motionLesson())return motionCoach(hands,msg)
+function advanceCheck(msg,manual=false){
+ const goal=sequence[coachStep]
+ const reviewed=manual||review.manual
+ if(++coachStep===sequence.length){finishRobot(!reviewed,!!reviewed);return true}
+ review={release:goal===sequence[coachStep],manual:reviewed}
+ movement.reset();pinStep();prior='';hit=0
+ const bar=$('#hold')||$('#confidence')
+ if(bar)bar.value=0
+ const button=$('#compareStep')
+ if(button)button.hidden=button.disabled=true
+ msg.textContent='Next · '+label(sequence[coachStep])
+ return false
+}
+function coach(hands,w,h,msg,face){
  if(review.release){
   if(hands.length){msg.textContent='Lower your hand before repeating the same sign.';return false}
   review.release=false
  }
- if(!graded())return guideReview(hands,w,h,msg)
- let goal=sequence[coachStep],now=performance.now(),result=shapeGuide(hands,w,h,shapeFor(goal))
+ if(moving(sequence[coachStep]))return motionCoach(hands,msg,w,h,face)
+ if(db.lang==='ISL'&&sequence[coachStep]==='I'&&!faceFinder)return guideReview(hands,w,h,msg,true)
+ let goal=sequence[coachStep],now=performance.now(),result=lessonGuide(hands,w,h,goal,face)
  let prefix=goal+' · '+(sequence.length>1?(coachStep+1)+'/'+sequence.length+' · ':'')
  if(result!==prior||now-feedbackAt>350){since=now;prior=result;hit=0}
  feedbackAt=now;hit++
@@ -156,9 +170,7 @@ function coach(hands,w,h,msg){
  if(result==='match'){
   msg.dataset.state='hold';msg.textContent=prefix+'Hold steady… '+Math.min(100,Math.floor((now-since)/3.2))+'%'
   if(now-since>=320&&hit>=3){
-   if(sequence[coachStep]===sequence[coachStep+1])review.release=true
-   if(++coachStep===sequence.length){finishRobot(true);return true}
-   pinStep();prior='';bar.value=0;msg.textContent=goal+' matched! Next · '+sequence[coachStep]
+   return advanceCheck(msg)
   }
  }else if(now-since>170||!hands.length){msg.dataset.state='adjust';msg.textContent=prefix+result}
  else {msg.dataset.state='info';msg.textContent=prefix+'Checking…'}
@@ -173,12 +185,11 @@ function reviewControls(){
 }
 function confirmReview(){
  if(!review.ready||!stream?.active||performance.now()-review.last>550)return
- if(++coachStep>=sequence.length){finishRobot(false,true);return}
- resetReview();review.release=sequence[coachStep]===sequence[coachStep-1];movement.reset();pinStep();$('#compareStep').disabled=true
+ advanceCheck($('#status'),true)
 }
 function guideReview(hands,w,h,msg,motion=false){
  const goal=sequence[coachStep],now=performance.now(),button=$('#compareStep'),bar=$('#hold')||$('#confidence')
- const need=db.lang==='ISL'&&'ABDEFGHJKMNPQRSTWXYZ'.includes(goal)?2:1
+ const need=db.lang==='ISL'&&pairedISL.includes(goal)?2:1
  const code=shapeFor(goal)
  const prefix=label(goal)+' · '+(sequence.length>1?(coachStep+1)+'/'+sequence.length+' · ':'')
  let tip='',detail=''
@@ -196,7 +207,7 @@ function guideReview(hands,w,h,msg,motion=false){
   }).length)
   detail='Extended fingers excluding thumb ≈ '+raised.join(' / ')+'. '+explanation(goal)[1]
  }
- if(tip||!review.start||now-review.last>400)review={start:now}
+ if(tip||!review.start||now-review.last>400)review={start:now,manual:review.manual}
  review.last=now
  const pct=tip?0:Math.min(100,(now-review.start)/(motion?7:3.2))
  review.ready=pct>=100
@@ -207,6 +218,93 @@ function guideReview(hands,w,h,msg,motion=false){
   if(button.textContent!==text)button.textContent=text
  }
  msg.dataset.state=tip?'adjust':'info'
- msg.textContent=prefix+(tip||detail)+' · '+(motion?'Watch and copy · movement ungraded.':'Compare with tutor · self-check.')
+ msg.textContent=prefix+(tip||detail)+' · '+(motion?'Watch and copy · position or movement ungraded.':'Compare with tutor · self-check.')
  return false
+}
+
+// Practice compares the requested pose only. Distances are in palm lengths.
+const pairedISL='ABDEFGHJKMNPQRSTWXYZ'
+function palmFeatures(hand,w,h){
+ const p=hand.map(v=>[v.x*w,v.y*h])
+ const gap=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])
+ const size=Math.max(gap(p[0],p[9]),gap(p[5],p[17]))
+ const d=(a,b)=>gap(p[a],p[b])/size
+ const x=(i,j)=> (p[i][0]-p[j][0])/size,y=(i,j)=>(p[i][1]-p[j][1])/size
+ const tips=[8,12,16,20]
+ const bits=tips.map(i=>d(i,i-3)>.72*(d(i,i-1)+d(i-1,i-2)+d(i-2,i-3))&&d(i,0)>d(i-2,0)+.12?'1':'0').join('')
+ const hook=i=>y(i-2,i-3)<-.18&&y(i,i-1)>-.02&&d(i-2,0)>1
+ return {p,size,d,x,y,bits,hook,open:bits==='1111',closed:bits==='0000',one:bits==='1000',pair:bits==='1100',
+ up:y(8,5)<-.46,side:Math.abs(x(8,5))>.46,ring:d(4,8)<.33,thumb:d(4,5)>.53}
+}
+function pairedGuide(a,b,k){
+ const near=(i,j,r=.38)=>Math.hypot(a.p[i][0]-b.p[j][0],a.p[i][1]-b.p[j][1])<r*(a.size+b.size)/2
+ const across=(i,j)=>near(i,j,.5)||near(j,i,.5)
+ const above=(i,j)=>a.p[i][1]<b.p[j][1]
+ const inward=i=>(b.p[0][0]-a.p[0][0])*a.x(i,i===4?2:5)>0
+ switch(k){
+ case 'A':
+  if(!a.closed||!b.closed)return 'Curl all four fingers on each hand into a loose fist.'
+  if(a.d(4,5)<.4||b.d(4,5)<.4||!inward(4)||b.x(4,2)*a.x(4,2)>=0||a.y(4,2)>-.12||b.y(4,2)>-.12)return 'Point both thumbs up and toward each other.'
+  return near(4,4,.31)||'Bring your thumb tips together.'
+ case 'B':return a.ring&&b.ring&&near(8,8)&&a.d(4,12)<.6&&b.d(4,12)<.6
+ case 'D':return a.one&&a.up&&!b.ring&&b.d(4,12)>.4&&near(8,12,.54)&&near(6,4,.55)
+ case 'E':return a.one&&b.one&&a.up&&b.up&&inward(8)&&a.x(8,5)*b.x(8,5)<0&&near(8,8)
+ case 'F':return a.pair&&b.pair&&a.d(8,12)<.44&&b.d(8,12)<.44&&across(7,11)
+ case 'G':return a.closed&&b.closed&&above(9,9)&&near(0,9,.7)&&!near(9,9,.55)
+ case 'H':return a.open&&b.open&&a.up&&b.side&&near(9,10,.8)
+ case 'J':return a.pair&&a.side&&a.y(4,2)<-.3&&b.one&&near(7,8,.58)
+ case 'K':return a.one&&a.up&&b.hook(8)&&near(7,6,.48)
+ case 'M':case 'N':return a.open&&b.bits===(k==='M'?'1110':'1100')&&near(9,11,.72)
+ case 'P':case 'Q':return a.one&&a.up&&b.ring&&near(8,8,.52)&&(k==='P'?Math.abs(a.p[8][0]-b.p[6][0])>.18*a.size:!above(6,6)&&!above(8,6))
+ case 'R':return a.open&&b.hook(8)&&near(0,8,.72)
+ case 'S':return a.closed&&b.closed&&near(19,19)&&near(20,20,.52)&&a.d(20,18)>.12&&b.d(20,18)>.12
+ case 'T':return a.one&&b.one&&a.up&&b.side&&near(8,7)
+ case 'W':return a.open&&b.open&&near(11,11,.7)&&across(8,15)
+ case 'X':return a.one&&b.one&&near(7,7)&&a.x(8,5)*b.x(8,5)<0&&(a.p[5][0]-b.p[5][0])*(a.p[8][0]-b.p[8][0])<0
+ case 'Y':return a.one&&a.thumb&&b.one&&near(7,8,.65)&&near(4,7,.8)
+ case 'Z':return a.open&&a.up&&b.open&&b.side&&near(9,12,.55)
+ default:return false
+ }
+}
+function soloGuide(a,k,isl,face,w,h){
+ const {d,x,y,bits,one,pair,closed,side,up,ring,thumb}=a
+ if(k==='O'||k==='0')return ring&&d(4,12)<.4&&d(4,16)<.55&&d(6,2)>.45
+ if(k==='C')return d(4,8)>.4&&d(4,8)<1.36&&d(8,12)<.48&&y(4,8)>.28&&d(8,0)>1.05
+ if(isl){
+  if(k==='I')return one&&!!face&&Math.abs(a.p[8][0]/w-face.x)/face.size<.65&&Math.abs(a.p[8][1]/h-(face.y-.22*face.size*w/h))*h<face.size*w*.19
+  if(k==='U')return one&&up&&thumb&&y(4,2)<-.38&&d(8,4)>.24&&d(8,4)<1.13
+  if(k==='7')return a.hook(8)&&bits.slice(1)==='000'
+  if(k==='9')return closed&&thumb&&y(4,2)>.45
+  return false
+ }
+ if(/[6789F]/.test(k)){
+  const i=k==='F'?8:20-(Number(k)-6)*4
+  return d(4,i)<.32&&[8,12,16,20].every((j,n)=>j===i||bits[n]==='1'&&d(4,j)>.41)
+ }
+ const width=x(17,5),slot=x(4,5)/width
+ switch(k){
+ case 'D':return one&&up&&d(4,12)<.34
+ case 'E':return closed&&y(8,4)<0&&d(8,4)<.46&&d(12,4)<.46
+ case 'G':return one&&side&&Math.abs(y(8,5))<.5&&x(4,2)*x(8,5)>.1&&d(4,8)>.18
+ case 'H':return pair&&side&&Math.abs(y(8,5))<.5&&d(8,12)<.42
+ case 'K':case 'P':return bits.slice(2)==='00'&&d(4,10)<.49&&d(8,12)>.36&&(k==='K'?up&&y(12,9)<-.1:y(12,9)>.38)
+ case 'Q':return one&&y(8,5)>.5&&y(4,2)>.28&&d(8,4)>.16
+ case 'R':return pair&&up&&x(8,12)*x(5,9)<0&&d(8,12)<.48
+ case 'S':return closed&&slot>.12&&slot<.87&&y(4,9)>.03&&d(4,9)<.51
+ case 'M':case 'N':case 'T':return closed&&Math.abs(width)>.45&&y(4,9)<=.03&&Math.abs(slot-({M:.83,N:.5,T:.17})[k])<.16
+ case 'X':return a.hook(8)&&bits.slice(1)==='000'
+ default:return false
+ }
+}
+function lessonGuide(hands,w,h,k,face){
+ if(shapeFor(k))return shapeGuide(hands,w,h,shapeFor(k))
+ const isl=db.lang==='ISL',two=isl&&pairedISL.includes(k)
+ if(hands.length!==(two?2:1))return two?'Show both hands together.':'Show one hand.'
+ if(hands.some(a=>a.length!==21||a.some(p=>!Number.isFinite(p.x+p.y)||Math.min(p.x,p.y,1-p.x,1-p.y)<.012)))return 'Fit your wrists and fingertips inside the frame.'
+ const palms=hands.map(p=>palmFeatures(p,w,h)),[a,b]=palms
+ if(palms.some(p=>p.size<h*.075))return 'Move a little closer.'
+ if(isl&&k==='I'&&!face)return 'Show your cheek and pointing finger together.'
+ const first=two?pairedGuide(a,b,k):soloGuide(a,k,isl,face,w,h)
+ if(first===true||two&&pairedGuide(b,a,k)===true)return 'match'
+ return typeof first==='string'?first:explanation(k).at(-1)
 }

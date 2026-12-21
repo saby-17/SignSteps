@@ -35,3 +35,29 @@ for(let mirrored of [false,true]){
 m.push([],5000)
 assert.equal(m.result(),null)
 console.log('Fist motion and lost tracking checks passed')
+// Prompted recognisers must reject a stationary hand at the target.
+function traceWord(name,still){
+ m.reset()
+ const face={x:.5,y:.36,size:.2,top:.2}
+ for(let j=0;j<=20;j++){
+  const t=still?1:j/20,angle=t*2*Math.PI
+  const p=Array.from({length:21},()=>({x:0,y:0}))
+  for(let i of [8,12,16,20]){
+   const x=(i-14)*.011
+   p[i-3]={x:x*.6,y:-.1};p[i-2]={x,y:-.14}
+   p[i]={x,y:name==='SORRY'||name==='WATER'&&i===20?-.08:-.22}
+  }
+  p[4]={x:-.11,y:-.11}
+  const circle=['SORRY','PLEASE'].includes(name),thanks=name==='THANK YOU',water=name==='WATER'
+  const anchor=p[circle?9:thanks?12:water?8:4]
+  const dx=.5+(circle?.04*Math.cos(angle):thanks?0:.05*(1+Math.cos(angle*(water?1.5:.5))))-anchor.x
+  const dy=(circle?.6+.04*Math.sin(angle):thanks?.36+.12*t:name==='DAD'?.216:name==='MOM'?.402:.36)-anchor.y
+  m.push(p.map(v=>({x:v.x+dx,y:v.y+dy})),j*50,'Right',1,face)
+ }
+ return m.practice(name)
+}
+for(const name of ['SORRY','PLEASE','THANK YOU','MOM','DAD','WATER']){
+ assert(traceWord(name,false)>=.7,name)
+ assert(traceWord(name,true)<.7,name)
+}
+console.log('Six prompted word paths and stationary controls passed')
