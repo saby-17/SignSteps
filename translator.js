@@ -26,6 +26,7 @@ function translator(){
  <div id=copyStatus role=status></div>${btn('Show with avatar →','textStudio(true)','primary wide')}
  <p class=note>Auto mixes words, numbers and letters. ASL also tries extra letter predictions. Unknown signs may be missed or mistaken for similar ones. No sentence translation.</p>
  ${trMode==='Auto'?teachPanel():''}</div></section>`
+ placeCamera()
  trCameraOff();renderText();if(typeof pinned!=="undefined"&&pinned?.active&&!switchingMode)trStart(privateView)
 }
 function trCameraOff(){

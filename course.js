@@ -145,11 +145,12 @@ function mapPage(){
  ${bonus?'<div class="step extra s'+(j+1)+'"><button class="node '+(!done?'locked':'open')+'" '+(!done?'disabled':'onclick="'+(chest?'claim('+i+')':'chapter='+i+';mode=\'read\';show(1)')+'"')+' aria-label="'+(chest?'Reward chest':'Practice')+'">'+(chest?p.chests?.[i]?'✓':'🎁':'↻')+'</button><div>'+(chest?p.chests?.[i]?'Collected':'Chest · 10 gems':'Practice')+'</div></div>':''}`
  }).join('')}</div></section>`
  }).join('')
- main.innerHTML=`<div class=dashboard><div>${resumeCard()}${path}</div><aside><div class=chips><span title="Experience">⚡ ${xp()} · L${1+Math.floor(xp()/100)}</span><span title="Day streak">🔥 ${db.streak}</span><span title="Gems">💎 ${diamonds()}</span><span title="Hearts">♥ ${db.hearts}</span></div>
+ main.innerHTML=`<div class=dashboard><div>${resumeCard()}${path}</div><aside><button class="wide startPreview" onclick="toggleDock()">Start camera · Live mirror</button><div class=chips><span title="Experience">⚡ ${xp()} · L${1+Math.floor(xp()/100)}</span><span title="Day streak">🔥 ${db.streak}</span><span title="Gems">💎 ${diamonds()}</span><span title="Hearts">♥ ${db.hearts}</span></div>
  <div class=card><div class=bar><h2>Live play</h2><small>★ ${stars}</small></div><div class=scenes>${scenes.map((s,i)=>btn('<span>'+['☕','🎟️','🧠'][i]+'</span>'+s,'show(5);beginLive('+i+')')).join('')}</div>${btn('Live play →','show(5)','primary wide')}${btn('Sign together','openCall()','wide')}</div>
  ${rewardCard()}<div class=card><h2>Daily quests</h2><strong>🎯 ${scenes[today.kind]}</strong><p>${today.done?'✓ Complete · 5 bonus stars':today.kind===2?'Finish round 3 for 5 bonus stars.':'Finish this scene for 5 bonus stars.'}</p><progress max=1 value=${+today.done}></progress><p>${stars} live stars earned</p></div>
  <div class=card><h2>${count<3?'🔒':'🏆'} Leaderboards</h2><p>${count<3?'Clear '+(3-count)+' more chapter'+(count===2?'':'s')+' to unlock.':'Unlocked · Rankings coming soon.'}</p><progress max=3 value=${Math.min(3,count)}></progress></div>
  <div class=card><h2>How to progress</h2><p>Score 4/5 on a chapter test to unlock the next one. Individual practice ticks stay separate. Hearts refill daily and never block practice.</p>${btn('Camera practice','cameraPage()','wide')}</div></aside></div>`
+ placeCamera()
  model($('#portrait'),db.lang==='ISL'?'A':'5',1,500,!db.avatar,palette[db.tone],0,false,false)
 }
 function enter(i,x,cam=false){
@@ -220,6 +221,7 @@ function nextRound(){
  cancelAnimationFrame(filmFrame)
  saveScore();let i=mode==='word'?3:chapter,before=quizBefore
  main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+(stats(i).clear?'★ Chapter cleared!': 'Score 4/5 for a star.')+'</h2>'+(mode==='read'&&stats(i).clear&&i+1<chapters().length?btn('Continue →','resumeCourse()','primary wide'):'')+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+btn('Review','enter('+i+')')+'</div>'
+ placeCamera()
 }
 
 function resumeIndex(){
@@ -246,6 +248,7 @@ function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)
  const first=chapters().findIndex(c=>c[0]==='Everyday greetings')
  main.innerHTML='<h1>Conversation chapters</h1><p>Pick a topic. Whole signs and fingerspelled words are labelled separately. Sentence drills follow English word order.</p>'+islLink()+btn('← Course','show(0)')+'<div class=grid>'+chapters().slice(first).map(([name,desc,list],k)=>btn(name+'<br><small>'+desc+' · '+stats(k+first).n+'/'+list.length+'</small>','enter('+(first+k)+')','pack')).join('')+'</div>'
+ placeCamera()
 }
 let scoreSaved=false,quizBefore=0
 function saveScore(){

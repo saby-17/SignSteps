@@ -5,6 +5,7 @@ function swap(i){db.avatar=i;save();$('.avatars').outerHTML=roster();renderKey='
 function studioPanel(body,tag){
  handDetail=false;stop();cancelAnimationFrame(filmFrame);celebrate=0;renderKey=''
  main.innerHTML=`<section id=studio><div class=room><div class=bar><span class=badge>${db.lang} · ${tag}</span>${roster()}</div><div id=signTitle hidden></div><canvas id=film width=840 height=560 role=img aria-label="Animated fingerspelling tutor"></canvas><div class=palmGuide id=palmGuide></div><div id=cue hidden></div><input type=range id=seek min=0 max=1000 value=0 aria-label="Animation timeline"><div class=controls>${btn('Pause','pauseFilm()')}${btn('½ speed','toggleFilm(1)')}${btn('Side view','toggleFilm(2)')}${btn('Left hand','toggleFilm(3)')}${btn('Zoom','toggleFilm(4)')}${view===0||view===6||view===2||view===3?btn('Hold pose','holdPose()')+btn('Hand close-up','focusHands(this)','detailButton'):''}${view!==1?btn('🔊 Listen','voice(label(sequence),true)'):''}</div></div><div class=guide>${body}</div></section><div id=below></div>`
+ placeCamera()
  const mobile=typeof matchMedia==='function'&&matchMedia('(max-width: 640px)').matches
  if(mobile||pinned){$('#film').width=mobile?600:720;$('#film').height=mobile?400:480}
  $('#seek').oninput=e=>{clearDetail();playing=false;pos=+e.target.value/1000;celebrate=0}

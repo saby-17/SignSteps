@@ -1,12 +1,13 @@
 let musicContext,musicTimer
 const $=s=>document.querySelector(s),main=$('main'),lang=$('#lang'),pages=['Learn','Sign test','Names','My tutor','Resources','Live play','Directory','Live translator'],palette=['#ffae74','#9fc6ff','#b4df82','#d9b9fa','#f8cc6d','#ff9d9d']
-let endListener,feedObserver,progressKey='steps1',pinned=null,opening=null,dockId=0,privateView=false,appReady=false
+const cameraBox=$('#dock')
+let endListener,progressKey='steps1',pinned=null,opening=null,dockId=0,privateView=false,appReady=false
 function getSave(){try{return localStorage.getItem(progressKey)}catch{return null}}
 let db=JSON.parse(getSave()||'{"ISL":[],"ASL":[],"tone":0,"eyes":0,"name":"Pip","lang":"ASL"}'),view=0,index=0,turn=0,unit='',query='',stream,loop,token=0,tracker
 lang.value=db.lang
 const done=()=>db[db.lang],save=()=>{try{localStorage.setItem(progressKey,JSON.stringify(db))}catch{$('footer').textContent='Storage unavailable. Export a backup before leaving.'}},esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>',course=()=>db.lang==='ISL'?'Indian Sign Language':'American Sign Language'
 let cameraWatch
-function stop(){clearInterval(cameraWatch);endListener?.abort();if(typeof document.createElement==='function'){feedObserver?.disconnect();$('#dock').classList.remove('inFrame')}if(typeof trEngine!=='undefined'&&trEngine){trEngine.receive=null;trEngine.retry=null}movement.reset();token++;cancelAnimationFrame(loop);if(stream!==pinned)stream?.getTracks().forEach(t=>t.stop());stream=null}
+function stop(){clearInterval(cameraWatch);endListener?.abort();if(typeof trEngine!=='undefined'&&trEngine){trEngine.receive=null;trEngine.retry=null}movement.reset();token++;cancelAnimationFrame(loop);if(stream!==pinned)stream?.getTracks().forEach(t=>t.stop());stream=null}
 function nav(){
  const tab=i=>btn('<span>'+['🏠','🎯','🔤','🎧','📚','⚡','📖','💬'][i]+'</span>'+pages[i],'show('+i+')',view===i?'active':'')
  $('nav').innerHTML=[0,6,7,5,1,2,3,4].map(tab).join('')
@@ -18,7 +19,7 @@ function toggleMenu(){$('#more').hidden=!$('#more').hidden}
 function show(v){window.speechSynthesis?.cancel();if(typeof endChat==='function')endChat();if(v!==7&&typeof location!=='undefined'&&location.hash==='#translator')history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#more').hidden=true})
 lang.onchange=()=>{dirSearch='';db.lang=lang.value;chapter=resumeIndex();save();unit=query='';show(view===6||view===7?view:0)}
-function resources(){main.innerHTML='<h1>Signing resources</h1><div class=panel><h2>Indian Sign Language</h2><a href="https://islrtc.nic.in/document-category/awareness-material/">ISLRTC alphabet and numbers ↗</a> · <a href="https://islrtc.nic.in/">ISLRTC · Government of India ↗</a> · <a href="https://islrtc.nic.in/isl-dictionary/">ISL Dictionary ↗</a><h2>American Sign Language</h2><a href="https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm">Numbers ↗</a> · <a href="https://www.lifeprint.com/asl101/pages-signs/m/momdad.htm">Family ↗</a> · <a href="https://www.handspeak.com/word/2460/">Letter A ↗</a> · <a href="https://www.strongasl.com/american-sign-language-dictionary/alphabet/b">Letter B ↗</a> · <a href="https://gallaudet.edu/asl-connect/">Gallaudet University · ASL Connect ↗</a> · <a href="https://www.nidcd.nih.gov/health/american-sign-language">NIDCD ↗</a></div><h2>'+db.lang+' video references</h2><div class=grid>'+videos.map(v=>'<a class=link target=_blank rel=noopener href="https://www.youtube.com/watch?v='+v[db.lang==='ISL'?1:2]+'">'+v[0]+' ↗</a>').join('')+'</div><div class=panel><h2>About this beta</h2><p><a href="https://www.strongasl.com/learn/asl-alphabet-and-fingerspelling/learn-the-asl-alphabet">ASL alphabet reference ↗</a></p><p>ISL and ASL signs are stylised learning models awaiting instructor review. Video links provide extra reference material. Camera checks are experimental. Only selected handshapes and movements are checked. Compare your palm direction, location, face and movement yourself. Progress is local to this browser.</p>'+btn('Export progress','backup()')+' <label>Restore <input type=file accept=".json" onchange="restore(this)"></label></div>'}
+function resources(){main.innerHTML='<h1>Signing resources</h1><div class=panel><h2>Indian Sign Language</h2><a href="https://islrtc.nic.in/document-category/awareness-material/">ISLRTC alphabet and numbers ↗</a> · <a href="https://islrtc.nic.in/">ISLRTC · Government of India ↗</a> · <a href="https://islrtc.nic.in/isl-dictionary/">ISL Dictionary ↗</a><h2>American Sign Language</h2><a href="https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm">Numbers ↗</a> · <a href="https://www.lifeprint.com/asl101/pages-signs/m/momdad.htm">Family ↗</a> · <a href="https://www.handspeak.com/word/2460/">Letter A ↗</a> · <a href="https://www.strongasl.com/american-sign-language-dictionary/alphabet/b">Letter B ↗</a> · <a href="https://gallaudet.edu/asl-connect/">Gallaudet University · ASL Connect ↗</a> · <a href="https://www.nidcd.nih.gov/health/american-sign-language">NIDCD ↗</a></div><h2>'+db.lang+' video references</h2><div class=grid>'+videos.map(v=>'<a class=link target=_blank rel=noopener href="https://www.youtube.com/watch?v='+v[db.lang==='ISL'?1:2]+'">'+v[0]+' ↗</a>').join('')+'</div><div class=panel><h2>About this beta</h2><p><a href="https://www.strongasl.com/learn/asl-alphabet-and-fingerspelling/learn-the-asl-alphabet">ASL alphabet reference ↗</a></p><p>ISL and ASL signs are stylised learning models awaiting instructor review. Video links provide extra reference material. Camera checks are experimental. Only selected handshapes and movements are checked. Compare your palm direction, location, face and movement yourself. Progress is local to this browser.</p>'+btn('Export progress','backup()')+' <label>Restore <input type=file accept=".json" onchange="restore(this)"></label></div>';placeCamera()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='SignSteps-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function restore(f){try{let data=JSON.parse(await f.files[0].text());for(let k of ['ISL','ASL'])if(!Array.isArray(data[k])||!data[k].every(i=>Number.isInteger(i)&&i>=0&&i<48))throw Error();for(let k of (data.lastDay>=db.lastDay||db.lastDay==null?['lastDay','hearts','streak']:[]))if(Number.isSafeInteger(data[k])&&data[k]>=0&&data[k]<=(k==='hearts'?5:localDay()))db[k]=data[k]
 for(const key of Object.keys(data.rewards||{})){
@@ -65,7 +66,7 @@ stream=s;v.srcObject=s;await v.play()
 if(id!==token)return
 {
  const stage=document.createElement('div');stage.className='feed'
- c.before(stage);stage.append(v,c);watchFeed(stage)
+ c.before(stage);stage.append(v,c)
  if(!mask){
   v.className='visiblePreview'
   c.hidden=true
@@ -267,7 +268,7 @@ function openDock(){
  if(pinned?.active)return Promise.resolve(pinned)
  if(opening)return opening
  const id=++dockId
- $('#dock').hidden=false;$('#dockText').textContent='Opening camera…';$('#toggleCam').textContent='Stop camera'
+ $('#dock').hidden=false;$('#retryDock').hidden=true;$('#mirrorFeed').hidden=true;$('#dockText').textContent='Opening camera…';$('#toggleCam').textContent='Stop camera'
  opening=Promise.resolve().then(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:false})).then(s=>{
   if(dockId!==id||document.hidden){s.getTracks().forEach(t=>t.stop());return null}
   pinned=s
@@ -279,19 +280,24 @@ function openDock(){
   return s
  }).catch(error=>{
   if(id!==dockId)return null
+  $('#retryDock').hidden=false;$('#mirrorFeed').hidden=true
   $('#dockText').textContent=error.name==='NotAllowedError'?'Camera blocked. Allow access in browser settings.':'Camera unavailable. Close other camera apps and retry.'
   $('#toggleCam').textContent='Retry camera'
   throw error
  }).finally(()=>{if(id===dockId)opening=null})
  return opening
 }
-function watchFeed(stage){
- feedObserver?.disconnect()
- if(typeof IntersectionObserver==='undefined')return
- feedObserver=new IntersectionObserver(([entry])=>{
-  if(stage.isConnected)$('#dock').classList.toggle('inFrame',entry.intersectionRatio>.55)
- },{threshold:[0,.55,1]})
- feedObserver.observe(stage)
+// Keep one preview element across renders. Tracking views supply their own full-size feed.
+function placeCamera(){
+ if(!main.querySelector)return
+ const guide=main.querySelector('#studio .guide')
+ const sidebar=main.querySelector('.dashboard aside')
+ const target=main.querySelector('#trybox, #cam')
+ if(target)target.before(cameraBox)
+ else if(guide)guide.append(cameraBox)
+ else if(sidebar)sidebar.prepend(cameraBox)
+ else $('#workspace').append(cameraBox)
+ if(pinned?.active)$('#mirrorFeed').play().catch(()=>{})
 }
 function cameraOff(){
  const active=$('#cam video')

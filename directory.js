@@ -19,6 +19,7 @@ function directory(){
  dirMode='All';lastLetter=''
  try{const [mode,k]=JSON.parse(localStorage.getItem('directory-'+db.lang)||'[]');if(filters.includes(mode))dirMode=mode;if(['#',...alphabet].includes(k))lastLetter=k}catch{}
  main.innerHTML=`<small>${course()}</small><h1>Sign directory</h1>${islLink()+officialIndex()}<input id=search type=search aria-label="Search signs" placeholder="Search words, letters or digits" value="${esc(dirSearch)}"><div id=filters class=buttons></div><div id=az></div><div id=entries></div>`
+ placeCamera()
  $('#search').oninput=e=>{dirSearch=e.target.value;lastLetter='';listDirectory()}
  listDirectory()
  if(lastLetter&&document.getElementById('group-'+lastLetter))jumpLetter(lastLetter)
@@ -52,7 +53,7 @@ function directoryNext(x){
 function openEntry(x){
  let e=directoryData().find(row=>row.x===x);if(!e)return
  thumbs?.disconnect()
- if(e.needsSignerReview){main.innerHTML='<h1>'+e.word+'</h1><p>Needs review by a signer. This entry is excluded from lessons.</p>'+btn('← Directory','show(6)');return}
+ if(e.needsSignerReview){main.innerHTML='<h1>'+e.word+'</h1><p>Needs review by a signer. This entry is excluded from lessons.</p>'+btn('← Directory','show(6)');placeCamera();return}
  lastLetter=e.group;rememberDirectory();stop();view=6;nav();scrollTo(0,0)
  chapter=e.i===90?record().last:e.i
  playWord(x)

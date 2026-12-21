@@ -25,5 +25,15 @@ function boot(){
  a.run("startChat();$('#chatInput').value='Hello'");await a.run('sendChat()')
  assert.equal(a.run('chat.turns'),1);assert.equal(a.run('sequence[0]'),'+')
  a.run('show(0)');assert.equal(a.run('chat'),null)
+ const dock=a.el('#dock'),positions=[]
+ for(const [key,method] of [['.dashboard aside','prepend'],['#trybox, #cam','before'],['#studio .guide','append'],['','append']]){
+  const destination={[method](n){assert.equal(n,dock);positions.push(key)}}
+  a.el('main').querySelector=s=>s===key?destination:null
+  if(!key)a.el('#workspace').append=destination.append
+  a.run('placeCamera()')
+ }
+ assert.equal(positions.length,4)
+ assert(!fs.readFileSync('index.html','utf8').split('</header>')[0].includes('id=dock'))
+ console.log('Camera placement checks passed')
  console.log('Profiles, reload, final answer persistence, logout, language isolation and guided chat passed')
 })().catch(e=>{console.error(e);process.exitCode=1})
