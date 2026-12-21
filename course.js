@@ -27,7 +27,7 @@ const chapters=()=>[
  ['Out and about','Fingerspell everyday words',['BUS','TAXI','PARK','TRAIN','ROAD','CAFE','HOME','SHOP']],
  ...(db.lang==='ASL'?[['First signs','Whole signs · no spelling',[...'!?~@#']],
  ['Everyday signs','Whole signs · greetings, manners and needs',[...'+-%=^']]]:[]),
- ['Camera warm-up','Hold each shape for one second',Object.keys(shapes[db.lang])],
+ ['Camera warm-up','Make a brief, steady shape',Object.keys(shapes[db.lang])],
  ['Finger transitions','Change shapes with live hints',db.lang==='ASL'?['AV','BY','LI','VU','WA','ILY','LAV','VIA']:['LV','VL','12','34','65','28','361','548']],
  ['Meet someone','Read and spell a hometown',['DELHI','PUNE','GOA','AGRA','KOTA','HISAR','PATNA','KOCHI']],
  ['At the café','Fingerspell a menu item',['TEA','RICE','SOUP','DAL','MILK','CAKE','ROTI','JUICE']],
@@ -89,7 +89,7 @@ function enter(i,x,cam=false){
  if(x&&signInfo(x).needsSignerReview)return
  stop();view=0;nav();chapter=i;record().last=i;save();scrollTo(0,0)
  mountStudio(x||items().find(s=>!record().done[markKey(i,s)])||items()[0])
- if(cam)cameraMenu()
+ if(cam&&!pinned)cameraMenu()
 }
 function warmUp(){enter(chapters().findIndex(c=>c[0]==='Camera warm-up'),undefined,true)}
 function cameraPage(){
@@ -100,7 +100,7 @@ function cameraPage(){
 }
 function cameraMenu(){
  stop()
- $('#trybox').innerHTML='<div class=camarea id=cam><b>'+label(sequence)+' · '+(canMove()?'Live motion check':graded()?'Live handshape check':'Self-check only')+'</b><p>'+(motionLesson()?motionHint():graded()?'Orange = adjust. Green = hold for 1 second. Check palm direction and movement yourself.':'No automatic score here. Watch the avatar and compare your hands.')+'</p><p class=muted>Allow camera access. HELLO and EAT use face position too. Both tracking views process frames on this device. Live mirror checks your signs without dots. Hand points hides your image.</p>'+btn('Live mirror','startCoach(false)','primary')+btn('Hand points only','startCoach(true)')+btn('Mirror only · no tracking','startCoach(false,false)')+(graded()?'':btn('Try live feedback','warmUp()','primary'))+btn('Cancel','practiceOptions()')+'<p class=muted>Live hints · '+checkList()+'</p></div>'
+ $('#trybox').innerHTML='<div class=camarea id=cam><b>'+label(sequence)+' · '+(canMove()?'Live motion check':graded()?'Live handshape check':'Self-check only')+'</b><p>'+(motionLesson()?motionHint():graded()?'Orange = adjust. Green = hold briefly. Check palm direction and movement yourself.':'No automatic score here. Watch the avatar and compare your hands.')+'</p><p class=muted>Allow camera access. HELLO and EAT use face position too. Both tracking views process frames on this device. Live mirror checks your signs without dots. Hand points hides your image.</p>'+btn('Live mirror','startCoach(false)','primary')+btn('Hand points only','startCoach(true)')+btn('Mirror only · no tracking','startCoach(false,false)')+(graded()?'':btn('Try live feedback','warmUp()','primary'))+btn('Cancel','practiceOptions()')+'<p class=muted>Live hints · '+checkList()+'</p></div>'
  $('#trybox').scrollIntoView({block:'nearest'})
 }
 function explanation(x){
@@ -117,7 +117,7 @@ function lessonNext(i){
 function mountStudio(x){
  playWord(x);let i=items().indexOf(x)
  studioPanel(`<small>Chapter ${chapter+1} · ${i+1} / ${items().length}</small> ${situations[chapters()[chapter][0]]?'<p class="scenario">'+situations[chapters()[chapter][0]]+'</p>':''}<h1>${x.length>1?'Follow ': 'Sign ' }<button onclick="openEntry(sequence)">${label(x)}</button></h1>${x.length>1?tiles(x):''}${explanation(x).map((s,k)=>'<div class=point><b>'+(k+1)+'</b>'+s+'</div>').join('')}${lessonNext(i)}<div id=trybox></div>`,chapters()[chapter][0])
- progress();practiceOptions()
+ progress();practiceOptions();autoCoach()
 }
 function progress(){
  let a=stats(chapter)
@@ -131,10 +131,11 @@ function startCoach(mask,track=true){
  hit=0;prior='';since=0;coachStep=0;playing=true;pos=0
  let checking=track&&graded()
  if(checking)pinStep()
- $('#trybox').innerHTML='<div class=camarea id=cam></div>'+(checking?'<p class=muted>Match each shape for 1 second. Palm direction and movement are unchecked.</p>':btn('Replay slowly','slow=true;pos=0;playing=true'))+btn('Self-check','selfReview()')
- camera(mask,track);$('#cam').scrollIntoView({block:'nearest'})
+ $('#trybox').innerHTML='<div class=camarea id=cam></div>'+(checking?'<p class=muted>Hold each shape for about a third of a second. Palm direction and movement are unchecked.</p>':btn('Replay slowly','slow=true;pos=0;playing=true'))+btn('Self-check','selfReview()')
+ camera(mask,track);if(!pinned)$('#cam').scrollIntoView({block:'nearest'})
 }
 function finishRobot(auto){
+ clearDetail()
  if(view===6){
   stop();let e=directoryData().find(r=>r.x===sequence);award();record().done[markKey(e.i,e.x)]=auto?'guided':'self';save()
   $('#trybox').innerHTML='<p class=good>✓ Practised</p>'+btn('Back to Directory','show(6)','primary');return

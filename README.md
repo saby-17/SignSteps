@@ -12,6 +12,10 @@ Run `node play.cjs`, `node hands.cjs`, `node movement.cjs` and `node translator.
 
 ## Using the app
 
+- Choose Create profile on the first visit or Log in on subsequent visits. A local profile uses a salted password-derived storage key. This is a convenience switch for learners sharing one browser. Progress itself is readable in browser storage. There is no server account, password recovery or cross-device sync. Use a unique password and export backups before clearing browser data. Guest opens earlier progress under steps1.
+- Leave the camera option selected to keep a preview across screens. A supported lesson starts feedback when opened. Stop camera, hiding the page or logging out releases the camera. Hand detection only runs during a practice or translation session.
+- Hand close-up freezes the current shape and frames both hands where needed. Return to Show tutor for the complete motion. Static matches require multiple frames spanning at least 320 ms in practice and 240 ms in the translator. Movement checks still require the relevant trajectory.
+
 - Learn opens the path. Clear a chapter by practising every item and scoring at least 4 of 5. Practice nodes repeat a quiz. Each eligible chest can be claimed once. A leaderboard unlocks a preview only. Hearts reset daily and never block access.
 - Directory is also a practice shortcut. Words labelled Fingerspelled are sequences of letters. A moving letter inside a sequence needs separate practice. Use the individual J or Z entry for scoring.
 - Sign together supports a small set of prompted exchanges. It is a rule-based exercise with signed responses, not an open-ended interpreter. ISL call examples are experimental, with provisional references below. The chapter list excludes entries without a lesson reference.

@@ -78,6 +78,7 @@ function updateLive(){
  if(!playing&&pos===1&&a.started&&a.ready){a.phase='listen';a.candidate='';a.frames=0;dialog()}
 }
 function liveCheck(h,w,height,msg,now=performance.now()){
+ if(live.phase==="done")return true
  if(live.kind===3)return wordCheck(h,w,height,msg,now)
  let a=live,bar=$('#meter'),game=a.kind===2
  a.ready=true
@@ -105,8 +106,8 @@ function liveCheck(h,w,height,msg,now=performance.now()){
  }
  let elapsed=now-a.since
  a.frames++
- say('I see '+guess+' · hold steady','hold',Math.min(100,elapsed/10))
- if(elapsed<1000||a.frames<5)return
+ say('I see '+guess+' · hold steady','hold',Math.min(100,elapsed/3.2))
+ if(elapsed<320||a.frames<3)return
  a.nod=now;a.frames=0;a.candidate='';say('✓ '+guess+' received','hold',100)
  if(game){
   a.focus++
@@ -130,7 +131,7 @@ function endLive(){
  let reply=game?a.chain:y
  playWord(reply)
  $('#dialog').innerHTML='<small>Scene complete · '+a.score+' ★'+(a.bonus?' · Daily bonus +5 ★':'')+'</small><h2>'+summary+'</h2><p>'+(game?'Watch the full sequence again.':'Your tutor signs the quantity back'+(db.lang==='ASL'?' with a smile.':'.'))+'</p>'
- $('#cam').outerHTML='<div class="finished good">Camera off · '+p.liveStars+' total ★</div>'
+ $('#cam').outerHTML='<div class="finished good">Round complete · '+p.liveStars+' total ★</div>'
  $('#assist').innerHTML=btn('Play again','beginLive('+a.kind+')','primary wide')+btn('Next scene','beginLive('+((a.kind+1)%3)+')','wide')
  return true
 }

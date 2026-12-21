@@ -162,7 +162,17 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  const attentive=session&&session.phase==='listen',rest=settle>=1||attentive||session&&session.phase==='done'&&t===1
  const breath=sin(time*.00165),nod=session&&session.nod?Math.max(0,1-(time-session.nod)/820):0
  const smiles=nod>0||session&&session.phase==='done'
- if(rest)hands=[]
+ // A still close-up uses the actual rotated joints, including both hands for ISL.
+ const detail=c.id==='film'&&typeof handDetail!=='undefined'&&handDetail&&!win
+ if(detail){
+  const points=hands.flatMap(({p,rot})=>[...p.fingers.flat().map(rot),rot([0,0,0]),rot([-50,-54,0]),rot([50,-54,0])])
+  const xs=points.map(a=>a[0]),ys=points.map(a=>a[1])
+  const left=Math.min(...xs),right=Math.max(...xs),top=Math.min(...ys),bottom=Math.max(...ys)
+  zoom=Math.min(3.25,570/(right-left+64),380/(bottom-top+64))
+  ox=300-(left+right)*zoom/2;oy=200-(top+bottom)*zoom/2
+ }
+ if(rest&&!detail)hands=[]
+ if(!detail){
  const cheerful=smiles||win||L==='+'||L==='~'||db.mood===1,concern=L==='-'&&!win
  const lift=concern?-.8:cheerful?1:db.mood===2?0:.46
  const cx=348+(attentive?4*sin(time*.002):1.4*breath),cy=147+1.8*breath+nod*10*sin(nod*7)-(win?sin(win*Math.PI*3)**2*10:0)+(L==='!'?5*sin(t*12)*raise:0)
@@ -253,7 +263,9 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  for(let j=-10;j<=10;j++){let u=j/10;lip.push([cx+u*(cheerful?24:19),cy+47+(lift+.055*breath)*(5-12*u*u),74-4*u*u])}
  chain(lip,2.3,0x802f3a)
  if(cheerful&&!concern){ball(cx,cy+46,74,18,8,3,0x782834);ball(cx,cy+43,77,16,4,2,white)}
+ }
  for(let {rot,scale,p} of hands){
+ if(detail)link(rot([0,0,0]),rot([0,52,0]),scale*22,skin)
  // Palm volumes with articulated phalanges
  for(let x=-29;x<=31;x+=12)link(rot([x*.6,-17,0]),rot([x,-90,0]),scale*19,skin)
  link(rot([0,0,0]),rot([0,-87,0]),23*scale,skin);ball(...rot([0,-50,0]),scale*38,scale*36,scale*21,skin)
@@ -274,8 +286,8 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  }
  }
  g.clearRect(0,0,W,H);g.putImageData(image3,0,0)
- if(arrows[L]&&!rest&&!win&&t>.35&&W>220)motionArrow(g,arrows[L],zoom,ox+shift*zoom,oy,d)
- if(dynamic&&!win&&!rest&&W>220){
+ if(!detail&&arrows[L]&&!rest&&!win&&t>.35&&W>220)motionArrow(g,arrows[L],zoom,ox+shift*zoom,oy,d)
+ if(!detail&&dynamic&&!win&&!rest&&W>220){
   let x=pathX,y=pathY
   motionArrow(g,L==='Z'?[[x,y],[x-123,y],[x,y+93],[x-123,y+93]]:[[x,y],[x,y+60],[x+8,y+90],[x+31,y+106],[x+57,y+97],[x+73,y+72]],zoom,ox,oy,d)
  }

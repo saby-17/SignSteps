@@ -1,16 +1,17 @@
 const $=s=>document.querySelector(s),main=$('main'),lang=$('#lang'),pages=['Learn','Sign test','Names','My tutor','Resources','Live play','Directory','Live translator'],palette=['#ffae74','#9fc6ff','#b4df82','#d9b9fa','#f8cc6d','#ff9d9d']
-function getSave(){try{return localStorage.getItem('steps1')}catch{return null}}
+let endListener,feedObserver,progressKey='steps1',pinned=null,opening=null,dockId=0,privateView=false,appReady=false
+function getSave(){try{return localStorage.getItem(progressKey)}catch{return null}}
 let db=JSON.parse(getSave()||'{"ISL":[],"ASL":[],"tone":0,"eyes":0,"name":"Pip","lang":"ASL"}'),view=0,index=0,turn=0,unit='',query='',stream,loop,token=0,tracker
 lang.value=db.lang
-const done=()=>db[db.lang],save=()=>{try{localStorage.setItem('steps1',JSON.stringify(db))}catch{$('footer').textContent='Storage unavailable. Export a backup before leaving.'}},esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>',course=()=>db.lang==='ISL'?'Indian Sign Language':'American Sign Language'
+const done=()=>db[db.lang],save=()=>{try{localStorage.setItem(progressKey,JSON.stringify(db))}catch{$('footer').textContent='Storage unavailable. Export a backup before leaving.'}},esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'),btn=(s,fn,c='')=>'<button class="'+c+'" onclick="'+fn+'">'+s+'</button>',course=()=>db.lang==='ISL'?'Indian Sign Language':'American Sign Language'
 let cameraWatch
-function stop(){clearInterval(cameraWatch);if(typeof trEngine!=='undefined'&&trEngine){trEngine.receive=null;trEngine.retry=null}movement.reset();token++;cancelAnimationFrame(loop);stream?.getTracks().forEach(t=>t.stop());stream=null}
+function stop(){clearInterval(cameraWatch);endListener?.abort();if(typeof document.createElement==='function'){feedObserver?.disconnect();$('#dock').classList.remove('inFrame')}if(typeof trEngine!=='undefined'&&trEngine){trEngine.receive=null;trEngine.retry=null}movement.reset();token++;cancelAnimationFrame(loop);if(stream!==pinned)stream?.getTracks().forEach(t=>t.stop());stream=null}
 function nav(){
  const tab=i=>btn('<span>'+['🏠','🎯','🔤','🎧','📚','⚡','📖','💬'][i]+'</span>'+pages[i],'show('+i+')',view===i?'active':'')
  $('nav').innerHTML=[0,6,7,5,1,2,3,4].map(tab).join('')
  $('#mobile').innerHTML=[0,6,5,7].map(tab).join('').replace('Live play','Live').replace('Live translator','Translate')+btn('<span>•••</span>More','toggleMenu()')
  $('#more').hidden=true
- $('#more').innerHTML=[1,2,3,4].map(tab).join('')+btn('Camera','cameraPage();toggleMenu()')
+ $('#more').innerHTML=[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Log out','logout()')
 }
 function toggleMenu(){$('#more').hidden=!$('#more').hidden}
 function show(v){if(v!==7&&typeof location!=='undefined'&&location.hash==='#translator')history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
@@ -34,8 +35,8 @@ let id=token
 const translating=view===7,call=view===5&&live?.kind===3,temporal=track&&(translating?trMode!=='Numbers':call||canMove()),faceState=call?live:{scanned:-Infinity}
 const useFace=temporal&&(translating?trMode==='Words':call||'+^'.includes(sequence))
 if(temporal&&db.lang==='ASL'&&(translating?trMode==='Letters':call||'JZ'.includes(sequence)))movement.load()
-$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&graded()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera',translating?'trCameraOff()':view===5?'show(5)':'practiceOptions()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
-let v=$('video'),c=$('#cam canvas'),ctx=c.getContext('2d'),msg=$('#status')
+$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&graded()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
+let v=$('#cam video'),c=$('#cam canvas'),ctx=c.getContext('2d'),msg=$('#status')
 function retryButton(){
  if(!msg.isConnected||$('#cameraRetry'))return
  const retry=document.createElement('button')
@@ -45,17 +46,18 @@ function retryButton(){
 }
 function recover(){
  if(id!==token||document.hidden||!msg.isConnected)return
- if(reconnect){camera(mask,track,null,false);return}
- stop();msg.textContent='Camera paused. Close other apps using the camera and retry.';retryButton()
+ if(reconnect){releaseDock();camera(mask,track,null,false);return}
+ releaseDock();stop();msg.textContent='Camera paused. Close other apps using the camera and retry.';retryButton()
 }
 try{
-let s=reuse||await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:translating?480:640},height:{ideal:translating?360:480},frameRate:{ideal:24,max:30}},audio:false})
-if(token!==id){s.getTracks().forEach(t=>t.stop());return}
+setPrivacy(mask)
+let s=reuse||await openDock()
+if(token!==id||!s)return
 stream=s;v.srcObject=s;await v.play()
 if(id!==token)return
 {
  const stage=document.createElement('div');stage.className='feed'
- c.before(stage);stage.append(v,c)
+ c.before(stage);stage.append(v,c);watchFeed(stage)
  if(!mask){
   v.className='visiblePreview'
   c.hidden=true
@@ -63,9 +65,16 @@ if(id!==token)return
   switches.className='cameraTools'
   switches.innerHTML=(track?'<button type="button" id=overlayToggle aria-pressed=false>Show dots</button>':'')+'<button type="button" id=mirrorToggle aria-pressed=true>Unmirror</button>'
   stage.after(switches)
+  if(track) {
+   const privacy=document.createElement('button')
+   privacy.textContent='Points only'
+   privacy.onclick=()=>switchPrivacy(true)
+   switches.append(privacy)
+  }
   if(track)$('#overlayToggle').onclick=e=>{
    c.hidden=!c.hidden
    ctx.clearRect(0,0,c.width,c.height)
+   if(!c.hidden&&c.latest)paintHands(ctx,...c.latest,msg)
    e.currentTarget.textContent=c.hidden?'Show dots':'Hide dots'
    e.currentTarget.setAttribute('aria-pressed',String(!c.hidden))
   }
@@ -75,9 +84,16 @@ if(id!==token)return
    e.currentTarget.setAttribute('aria-pressed',String(!normal))
   }
  }
+ if(mask){
+  const reveal=document.createElement('button')
+  reveal.textContent='Live mirror'
+  reveal.onclick=()=>switchPrivacy(false)
+  stage.after(reveal)
+ }
  if(track)stage.insertAdjacentHTML('afterend','<div id=handFacing></div>')
  let lastTime=v.currentTime,changed=performance.now()
- s.getVideoTracks()[0].addEventListener('ended',recover,{once:true})
+ endListener?.abort();endListener=new AbortController()
+ s.getVideoTracks()[0].addEventListener('ended',recover,{once:true,signal:endListener.signal})
  cameraWatch=setInterval(()=>{
   if(id!==token||document.hidden)return
   if(v.currentTime!==lastTime){lastTime=v.currentTime;changed=performance.now();return}
@@ -107,6 +123,7 @@ if(!c.hidden)ctx.clearRect(0,0,480,360)
 if(!track)msg.textContent='Mirror only · Compare with the avatar yourself.'
 else{if(useFace)locateFace(v,faceState)
 let now=performance.now(),result=tracker.detectForVideo(v,now),hands=result.landmarks
+c.latest=[hands,w,h]
 showFacing(hands,result.handednesses?.map(a=>a[0]),w,h)
 if(temporal&&(!call||live.phase==='listen'&&!live.release)){
  const handed=result.handednesses?.[0]?.[0]?.categoryName
@@ -117,7 +134,7 @@ if((translating?translateFrame:view===5?liveCheck:coach)(hands,w,h,msg))return
 if(!c.hidden)paintHands(ctx,hands,w,h,msg)}
 errors=0;loop=requestAnimationFrame(draw)}catch(error){
  if(id!==token)return
- ctx.clearRect(0,0,480,360)
+ c.latest=null;ctx.clearRect(0,0,480,360)
  if($('#handFacing'))$('#handFacing').textContent=''
  if(++errors<=3){msg.textContent='Resuming tracking…';loop=requestAnimationFrame(draw);return}
  console.warn('Hand tracking paused',error)
@@ -132,9 +149,10 @@ draw()
   retryButton();return
  }
  stop();retryButton();msg.textContent=error.name==='NotAllowedError'?'Camera blocked. Open browser site settings, allow Camera and retry.':error.name==='NotFoundError'?'No camera detected. Connect a camera or use self-check.':'Could not start the camera or tracker. Check your network and retry in a supported browser.';msg.insertAdjacentHTML('afterend',btn('Camera options',translating?'trCameraOff()':view===5?(live?.kind===3?'openCall()':'show(5)'):'cameraMenu()'))}}}
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('#cam'))view===7?trCameraOff():view===5?show(5):practiceOptions()})
-window.addEventListener('pagehide',stop)
-initPath();show(typeof location!=='undefined'&&location.hash==='#translator'?7:0)
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&(pinned||opening||stream))cameraOff()})
+window.addEventListener('pagehide',()=>{releaseDock();stop()})
+if(typeof document.createElement==='function')welcome()
+else {initPath();show(0)}
 
 function paintHands(ctx,hands,w,h,msg){
 for(let hand of hands){let ps=hand.map(p=>[240+(.5-p.x)*w,180+(p.y-.5)*h]);ctx.lineCap='round';ctx.lineWidth=9;ctx.strokeStyle=msg.dataset.state==='hold'?'#21da97':msg.dataset.state==='adjust'?'#ffb43e':'#7cc9ff'
@@ -159,4 +177,125 @@ function showFacing(hands,sides,w,h){
   if(box.dataset.pending!==value){box.dataset.pending=value;box.dataset.at=performance.now()}
   else if(performance.now()-Number(box.dataset.at)>150)box.textContent=value
  }else box.dataset.pending=''
+}
+
+// A profile is local to this browser. No login details are sent to a server.
+function welcome(){
+ const form=$('#loginBox'),name=$('#learner'),password=$('#secret'),error=$('#loginError')
+ let creating=false,busy=false
+ function mode(create){
+  if(busy)return
+  creating=create;error.textContent=''
+  $('#welcomeTitle').textContent=create?'Start learning':'Welcome back'
+  $('#loginAction').textContent=create?'Create profile':'Log in'
+  $('#loginTab').classList.toggle('active',!create)
+  $('#createTab').classList.toggle('active',create)
+  password.autocomplete=create?'new-password':'current-password'
+ }
+ $('#loginTab').onclick=()=>mode(false)
+ $('#createTab').onclick=()=>mode(true)
+ $('#guest').onclick=()=>{if(!busy)beginSession('steps1','Guest')}
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy)return
+  const user=name.value.trim().normalize('NFC')
+  if(!user){error.textContent='Enter a username.';return}
+  busy=true;$('#loginAction').disabled=true;error.textContent=''
+  try{
+   const key='steps.profile.'+user.toLowerCase(),existing=localStorage.getItem(key)
+   if(creating&&existing){error.textContent='This name already exists. Choose Log in.';return}
+   if(!creating&&!existing){error.textContent='No profile here yet. Choose Create profile or try Guest.';return}
+   const salt=existing?Uint8Array.from(JSON.parse(existing)):crypto.getRandomValues(new Uint8Array(16))
+   const material=await crypto.subtle.importKey('raw',new TextEncoder().encode(password.value),'PBKDF2',false,['deriveBits'])
+   const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},material,256)
+   const id='steps.progress.'+btoa(String.fromCharCode(...new Uint8Array(bits)))
+   if(creating){
+    localStorage.setItem(id,JSON.stringify(newLearner()))
+    localStorage.setItem(key,JSON.stringify([...salt]))
+   }else if(!localStorage.getItem(id)){error.textContent='Check your password and try again.';return}
+   beginSession(id,user)
+  }catch{error.textContent='Profiles need browser storage and HTTPS or localhost. You can still use Guest.'}
+  finally{busy=false;$('#loginAction').disabled=false}
+ }
+ const prev=db.lang;db.lang='ASL'
+ model($('#welcomeTutor'),'L',1,500,true,palette[0],0,false,false)
+ db.lang=prev
+}
+function newLearner(){return {ISL:[],ASL:[],tone:0,eyes:0,name:'Pip',lang:'ASL'}}
+function beginSession(key,user){
+ progressKey=key;db=JSON.parse(getSave()||'null')||newLearner()
+ lang.value=db.lang;initPath();appReady=true
+ $('#secret').value='';$('#logout').textContent=user+' · Log out'
+ document.body.classList.remove('locked');$('#welcome').hidden=true
+ const dest=location.hash==='#translator'?7:0
+ show(dest)
+ if($('#useCamera').checked)toggleDock()
+}
+function logout(){releaseDock();stop();location.reload()}
+function setPrivacy(mask){
+ privateView=!!mask
+ $('#mirrorFeed').hidden=privateView
+ $('#dockText').textContent=privateView?'Camera on · image hidden':'Live mirror'
+}
+function releaseDock(){
+ dockId++;opening=null
+ pinned?.getTracks().forEach(t=>t.stop());pinned=null
+ if(!appReady)return
+ $('#mirrorFeed').srcObject=null;$('#dock').hidden=true;$('#toggleCam').textContent='Start camera'
+}
+function openDock(){
+ if(pinned?.active)return Promise.resolve(pinned)
+ if(opening)return opening
+ const id=++dockId
+ $('#dock').hidden=false;$('#dockText').textContent='Opening camera…';$('#toggleCam').textContent='Stop camera'
+ opening=Promise.resolve().then(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:24,max:30}},audio:false})).then(s=>{
+  if(dockId!==id||document.hidden){s.getTracks().forEach(t=>t.stop());return null}
+  pinned=s
+  const v=$('#mirrorFeed');v.srcObject=s;v.play().catch(()=>{})
+  setPrivacy(privateView)
+  s.getVideoTracks()[0].addEventListener('ended',()=>{
+   if(id===dockId&&!stream){releaseDock();$('#toggleCam').textContent='Retry camera'}
+  },{once:true})
+  return s
+ }).catch(error=>{
+  if(id!==dockId)return null
+  $('#dockText').textContent=error.name==='NotAllowedError'?'Camera blocked. Allow access in browser settings.':'Camera unavailable. Close other camera apps and retry.'
+  $('#toggleCam').textContent='Retry camera'
+  throw error
+ }).finally(()=>{if(id===dockId)opening=null})
+ return opening
+}
+function watchFeed(stage){
+ feedObserver?.disconnect()
+ if(typeof IntersectionObserver==='undefined')return
+ feedObserver=new IntersectionObserver(([entry])=>{
+  if(stage.isConnected)$('#dock').classList.toggle('inFrame',entry.intersectionRatio>.55)
+ },{threshold:[0,.55,1]})
+ feedObserver.observe(stage)
+}
+function cameraOff(){
+ const active=$('#cam video')
+ releaseDock();stop()
+ if(!active)return
+ if(view===7)trCameraOff()
+ else if(view===5)show(5)
+ else if($('#trybox'))practiceOptions()
+}
+async function toggleDock(){
+ if(pinned||opening){cameraOff();return}
+ setPrivacy(false)
+ try{
+  if(!await openDock()||stream)return
+  if(view===7&&$('#cam'))trStart(false)
+  else autoCoach()
+ }catch{/* The camera panel displays the reason and retry control. */}
+}
+function autoCoach(){
+ if(pinned?.active&&$('#trybox')&&(view===0||view===6))startCoach(privateView)
+}
+
+function switchPrivacy(mask){
+ if(view===7)trState={mask}
+ if(view===5)live.mask=mask
+ camera(mask,true,stream)
 }

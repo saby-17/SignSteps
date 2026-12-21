@@ -17,25 +17,26 @@ function translator(){
  <section class=translateGrid><div class=panel><div class=buttons>${['Words','Letters','Numbers'].map(x=>btn(x,"switchTr('"+x+"')",trMode===x?'active':'')).join('')}</div>
  <small>Recognises</small><div class=lexicon>${trOptions().join(' &nbsp; ')}</div>
  <div id=miniText></div><div id=cam class=camarea></div>
- <p class=note>${trMode==='Words'?'Sign one word at a time. HELLO and EAT use face position. '+(db.lang==='ISL'?'ISL word detection is experimental and awaits signer review.':''):'Hold a shape for about half a second. '+(trMode==='Letters'&&db.lang==='ASL'?'Trace J or Z in motion.':'')} ${trMode==='Words'?'Lower your hand between signs.':'Change shape for the next sign. Lower your hand to repeat.'}</p></div>
+ <p class=note>${trMode==='Words'?'Sign one word at a time. HELLO and EAT use face position. '+(db.lang==='ISL'?'ISL word detection is experimental and awaits signer review.':''):'Hold a shape for about a quarter second. '+(trMode==='Letters'&&db.lang==='ASL'?'Trace J or Z in motion.':'')} ${trMode==='Words'?'Lower your hand between signs.':'Change shape for the next sign. Lower your hand to repeat.'}</p></div>
  <div class=panel><div class=bar><h2>Live text</h2>${btn(trHindi?'हिन्दी':'English','toggleOutput()','outputLang')}</div>
  <div id=transcript aria-live=polite></div><div class=buttons>
  ${btn('Undo','editText(-1)')}${btn('Space','editText(1)')}${btn('Clear','editText(0)')}${btn('Copy','copyText()')}</div>
  <div id=copyStatus role=status></div>${btn('Show with avatar →','textStudio(true)','primary wide')}
  <p class=note>Captions are estimates for the listed signs. They do not translate full sentences. Nothing here changes your XP.</p></div></section>`
- trCameraOff();renderText()
+ trCameraOff();renderText();if(typeof pinned!=="undefined"&&pinned?.active&&!switchingMode)trStart(privateView)
 }
 function trCameraOff(){
  stop();trState={}
  $('#cam').innerHTML='<h2>Ready to sign?</h2><p>Allow camera access. Video stays on this device. Points only hides your image on screen.</p>'+btn('Start camera','trStart(false)','primary wide')+btn('Points only','trStart(true)','wide')
 }
+let switchingMode=false
 function switchTr(mode){
  if(trMode===mode)return
  const running=stream?.active,mask=trState.mask
  trMode=mode
  if(running){
   const keep=stream;stream=null
-  translator();stream=keep;trState={mask};camera(mask,true,keep)
+  switchingMode=true;try{translator()}finally{switchingMode=false}stream=keep;trState={mask};camera(mask,true,keep)
  }else translator()
 }
 function trStart(mask){trState={mask};camera(mask);$('.translateGrid').scrollIntoView({block:'start'})}
@@ -141,7 +142,7 @@ function translateFrame(hands,w,h,msg,now=performance.now()){
   if(s.release===code){s.candidate=null;return say('Added '+code+' · change shape for the next sign','hold',100)}
   if(s.candidate!==code||now-s.last>450){s.candidate=code;s.start=now;s.frames=0}
   s.last=now;s.frames++
-  if(now-s.start<420||s.frames<4)return say('Hold '+code+' steady…','hold',Math.min(100,(now-s.start)/4.2))
+  if(now-s.start<240||s.frames<3)return say('Hold '+code+' steady…','hold',Math.min(100,(now-s.start)/2.4))
  }
  if(!code||s.release===code)return
  translations[db.lang].push(code);s.release=code;s.candidate=null
@@ -211,6 +212,7 @@ function translatorLoop(id,v,ctx,msg,mask){
   trState.faceSeen=time-anchor?.at<720
   trState.noFace=engine.noFace
   translateFrame(points,w,h,msg,time)
+  ctx.canvas.latest=[points,w,h]
   showFacing(points,[{categoryName:side,score:certainty}],w,h)
   if(!ctx.canvas.hidden){ctx.clearRect(0,0,480,360);paintHands(ctx,points,w,h,msg)}
  }

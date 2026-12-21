@@ -106,8 +106,8 @@ function wordCheck(hands,w,h,msg,now=performance.now()){
  let digit=digits.length===1?digits[0]:''
  if(!digit||digit!==a.digits){a.t0=now;a.digits=digit}
  if(digit){
-  if(now-a.t0>=1050){answerCall(digit,now);return status('Detected · '+digit,'hold',100)}
-  return status('Hold '+digit+' steady…','hold',(now-a.t0)/10.5)
+  if(now-a.t0>=320){answerCall(digit,now);return status('Detected · '+digit,'hold',100)}
+  return status('Hold '+digit+' steady…','hold',(now-a.t0)/3.2)
  }
  if(!a.face||now-a.face.at>750)return status('Show your face for HELLO and EAT. YES and numbers still work.','adjust')
  status(word?label(word)+' · '+Math.floor(guess.confidence*100)+'% · keep going':'Sign slowly, or tap a sign below for a demo.','adjust',word?guess.confidence*100:0)
