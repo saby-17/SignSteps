@@ -81,3 +81,28 @@ for(const [width,height] of [[480,640],[640,480],[720,1280],[1280,720]]){
  assert.equal(dots[0][1],canvas.height*.6)
 }
 console.log('Portrait and landscape camera ratios and marker placement passed')
+
+const pathTest=boot()
+for(const lang of ['ISL','ASL']){
+ pathTest.run("db.lang='"+lang+"';record().scores={0:3,19:5};record().last=20;record().done['20-A']='self';save()")
+ const restored=boot()
+ assert.equal(restored.run('resumeIndex()'),1)
+ assert.equal(restored.run('record().scores[19]'),5)
+ assert(restored.run('chapters().every((_,i)=>unlock(i)===(i<=1))'))
+ restored.run('enter(20)')
+ assert.equal(restored.run('chapter'),1)
+ restored.run('openPacks()')
+ assert(!restored.el('main').innerHTML.includes('onclick="enter('))
+ restored.run("chapter=20;mode='read';quiz()")
+ assert.equal(restored.run('chapter'),1)
+ assert(restored.el('main').innerHTML.includes('value=20 disabled'))
+ restored.run("record().scores={}")
+ const n=restored.run('chapters().length')
+ for(let i=0;i<n;i++){
+  assert.equal(restored.run('resumeIndex()'),i)
+  assert.equal(restored.run('unlock('+(i+1)+')'),false)
+  restored.run('record().scores['+i+']=3')
+ }
+ assert.equal(restored.run('resumeIndex()'),n-1)
+}
+console.log('Sequential chapter locks, skipped progress and test selector passed')

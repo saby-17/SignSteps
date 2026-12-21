@@ -59,5 +59,5 @@ function openEntry(x){
  playWord(x)
  studioPanel(`<small>${e.chapter} · ${e.kind}</small><h1>${e.word}</h1>${x.length>1?tiles(x):''}${explanation(x).map((v,i)=>'<div class=point><b>'+(i+1)+'</b>'+v+'</div>').join('')}${directoryNext(x)}<div id=trybox></div>`,'Directory')
  practiceOptions();autoCoach();voice(label(x))
- $('#below').innerHTML=officialIndex(e.word)+btn('← Directory','show(6)')+' '+btn('Replay','playWord(sequence)')+(e.i===90?'':btn('Open lesson','enter(chapter,sequence)'))
+ $('#below').innerHTML=officialIndex(e.word)+btn('← Directory','show(6)')+' '+btn('Replay','playWord(sequence)')+(e.i===90?'':!unlock(e.i)?'<span class=note>🔒 Pass Chapter '+e.i+' to open this lesson</span>':btn('Open lesson','enter(chapter,sequence)'))
 }

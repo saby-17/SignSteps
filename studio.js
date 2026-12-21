@@ -76,13 +76,13 @@ function names(){
 function spell(e){e.preventDefault();lastWord=$('#namefield').value.toUpperCase().replace(/[^A-Z]/g,'')||'MIRA';names()}
 function single(x){playWord(x);$('.tiles').outerHTML=tiles(x)}
 function stepThrough(){$('#below').innerHTML='<div class=panel><h2>Watch one letter</h2>'+Array.from(lastWord,x=>btn(x,"single('"+x+"')")).join(' ')+' '+btn('Whole name','names()','primary')+'</div>';$('#below').scrollIntoView({block:'nearest'})}
-function quiz(){scoreSaved=false;round=total=0;targets=(mode==='word'?['MIRA','DEV','ANU','JAI','RANI','ZARA','LEO','RIYA','SAM','MAYA','ARUN','NOOR']:items()).slice()
+function quiz(){if(!unlock(chapter))chapter=resumeIndex();scoreSaved=false;round=total=0;targets=(mode==='word'?['MIRA','DEV','ANU','JAI','RANI','ZARA','LEO','RIYA','SAM','MAYA','ARUN','NOOR']:items()).slice()
  for(let j=targets.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[targets[j],targets[k]]=[targets[k],targets[j]]}
  question()}
 function question(){
  answerWord=targets[round];miss=false;playWord(answerWord)
  let tabs=['Read a sign','Read a name','Sign it'].map((n,i)=>btn(n,'mode=[\'read\',\'word\',\'give\']['+i+'];quiz()',mode===['read','word','give'][i]?'active':'')).join('')
- studioPanel('<select aria-label="Test chapter" onchange="chapter=+this.value;mode=\'read\';quiz()">'+chapters().map((c,i)=>'<option value='+i+(chapter===i?' selected':'')+'>'+c[0]+'</option>').join('')+'</select><div class=buttons style="margin-top:12px">'+tabs+'</div><p class=note>Round '+(round+1)+' of 5</p><div id=task></div>','Practice test')
+ studioPanel('<select aria-label="Test chapter" onchange="chapter=+this.value;mode=\'read\';quiz()">'+chapters().map((c,i)=>'<option value='+i+(chapter===i?' selected':'')+(unlock(i)?'>':' disabled>🔒 ')+c[0]+'</option>').join('')+'</select><div class=buttons style="margin-top:12px">'+tabs+'</div><p class=note>Round '+(round+1)+' of 5</p><div id=task></div>','Practice test')
  if(mode==='give'){
   playing=false;$('#film').style.visibility='hidden';$('.controls').hidden=true;$('#seek').hidden=true
   $('#task').innerHTML='<h1>Sign '+label(answerWord)+'</h1><p>Try from memory first. Reveal the tutor to compare your handshape.</p>'+btn('Show the sign','revealSign()','primary wide')

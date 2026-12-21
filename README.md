@@ -28,7 +28,7 @@ Choose Day, Dark or Night from the appearance menu. The sparkle button switches 
 
 The camera stays off until you start it. Use the same URL, browser and device. The Vercel and ChatGPT copies have separate storage. Use Resources to move a progress backup between them.
 
-The Continue card remembers your current item. The read test saves on the fifth graded answer. Scoring at least 3/5 opens the next chapter, with practice ticks kept separately. Conversation chapters are also available immediately. ASL sequences combine known signs and fingerspelling. ISL word and sentence exercises use fingerspelling with links to the official ISL dictionary by letter. These English-order drills do not model sign-language grammar.
+The Continue card remembers your current item. The read test saves on the fifth graded answer. Scoring at least 3/5 opens the next chapter, with practice ticks kept separately. Conversation chapters follow the same sequence. Continue opens the first unpassed chapter. Browsing or practising in the Directory does not unlock chapters. ASL sequences combine known signs and fingerspelling. ISL word and sentence exercises use fingerspelling with links to the official ISL dictionary by letter. These English-order drills do not model sign-language grammar.
 
 Use Live play → Sign with AI for camera or typed turns. Supported browsers can run the on-device LanguageModel API with a browser-managed download. Otherwise guided responses are used. Camera interpretation still uses the same limited recognition system as the translator. Voice uses device speech synthesis. Listen plays once and Music generates soft tones locally.
 
