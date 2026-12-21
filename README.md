@@ -1,1 +1,32 @@
 # SignSteps
+
+[Open SignSteps](https://signsteps-conversation.vercel.app/) · [Live translator](https://signsteps-conversation.vercel.app/#translator)
+
+Practise Indian Sign Language (ISL) and American Sign Language (ASL) with animated tutors, a searchable sign directory, quizzes and optional camera feedback. The translator recognises a limited set of signs and cannot interpret free conversation.
+
+## Run locally
+
+From this folder, run `python3 -m http.server 8000` and open http://localhost:8000 in a current browser. Use HTTPS for mobile testing on another device. No build or API key is needed.
+
+Run `node play.cjs`, `node hands.cjs`, `node movement.cjs` and `node translator.cjs` from the same folder. These cover curriculum, mock quiz and game state, directory membership, joint coordinates and segment lengths, static finger positions, directed and mirrored trajectories. They do not measure human signing accuracy.
+
+## Using the app
+
+- Learn opens the path. Clear a chapter by practising every item and scoring at least 4 of 5. Practice nodes repeat a quiz. Each eligible chest can be claimed once. A leaderboard unlocks a preview only. Hearts reset daily and never block access.
+- Directory is also a practice shortcut. Words labelled Fingerspelled are sequences of letters. A moving letter inside a sequence needs separate practice. Use the individual J or Z entry for scoring.
+- Sign together supports a small set of prompted exchanges. It is a rule-based exercise with signed responses, not an open-ended interpreter. ISL call examples are experimental, with provisional references below. The chapter list excludes entries without a lesson reference.
+- The camera needs permission and internet access for the MediaPipe runtime and models. Live mirror hides tracking dots by default. Use Show dots to inspect tracking, Unmirror to compare orientation and Hold pose to pause the tutor. Palm direction is an estimate. Hand points mode hides the live image but still processes the camera locally. No video or landmark data is sent or saved. Close the camera to clear its short buffer. Progress uses steps1 on this browser. Use Resources to export and restore JSON.
+- Source archive uses local ONNX Runtime Web. The public deployment loads its pinned runtime from jsDelivr. The ONNX model is local to both versions.
+
+## Motion engineering notes
+
+The adapter in movement.js accepts one hand with 21 MediaPipe points. A 30-frame window keeps wrist-relative normalized geometry plus raw coordinates for the trajectory and ASLNow input. The model processes the most recent 14 frames as a batch. Class evidence for the I/J or D/Z families modulates the trajectory similarity. HELLO, EAT, YES and ASL NO use geometric rules alone. Scores are heuristic match scores, not calibrated probabilities. A matching label with score at least 0.70 is required. For unsupported movements or failed model loading, use Watch and copy. No static pose earns a movement pass. To swap a model, change MOTION_MODEL and supply a compatible model file. Different feature layouts or vocabularies require a new adapter.
+
+## Reference checklist
+
+signInfo in course.js distinguishes source checks from fluent signer validation. Signing and visibility can vary by viewing angle and region. A Deaf ISL instructor and an ASL instructor should check all rendered poses and transitions before classroom use. The bounds tests check numerical plausibility only.
+
+- ISL A–Z and 0–9 use the separate ISLRTC posters at https://islrtc.nic.in/document-category/awareness-material/ . The ISL Live examples for HELLO, EAT and YES are pending direct signer review. Reference leads https://usesignify.org/signs/hello , https://usesignify.org/signs/eat and https://usesignify.org/signs/yes .
+- ASL manual alphabet https://www.handspeak.com/learn/408/ and https://www.lifeprint.com/asl101/fingerspelling/fingerspelling.htm
+- ASL digits https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm
+- ASL word references under https://www.lifeprint.com/asl101/pages-signs/ include h/hello.htm, s/sorry.htm, p/please.htm, w/water.htm, e/eat.htm, y/yes.htm, n/no.htm, t/thankyou.htm and m/momdad.htm.
