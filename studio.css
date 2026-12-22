@@ -286,3 +286,6 @@ header{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
  .reelLab .buttons button{padding:9px;font-size:11px}
  .reelPair .panel{padding:8px}
 }
+.signTile small[lang]{display:block;color:var(--muted);font-size:14px;line-height:1.45;padding:0 3px 10px;letter-spacing:0}
+.reelLab .buttons button{white-space:normal}
+.reelPair h2{margin-top:18px}

@@ -110,6 +110,7 @@ function reelHands(code,t){
    const closed=handPose('S',1)
    p.fingers=p.fingers.map((f,i)=>f.map((v,j)=>lerp3(closed.fingers[i][j],v,smooth(.53,.84))))
   }
+  if(code===':help'&&side===1)p.fingers[4]=[[30,-24,10],[52,-69,12],[59,-110,14],[56,-159,15]]
   if(code===':how'){
    const index=handPose('Z',1),thumb=[[30,-24,10],[56,-65,13],[63,-111,15],[62,-156,14]]
    p.fingers[4]=thumb
@@ -125,6 +126,15 @@ function reelHands(code,t){
   hands.push({p,scale,wrist,rot:q=>local(q).map((v,i)=>v+wrist[i])})
  }
  switch(code){
+ case ':welcome':for(let s of [1,-1])add(s,'B',348-s*(93-40*go),302+16*s-26*go,0,.14,-1.25+.38*go,204-95*go+s*25);break
+ case ':night':add(1,'C',218,376-165*go,2.45,.22);break
+ case ':help':add(1,'S',320,321-84*go,0,-.4);add(-1,'B',398,334-84*go,-1.57,1.57,0);break
+ case ':food':add(1,'O',302+40*go,314-119*go,1.48,.59,0,136,3);break
+ case ':wait':add(1,'B',210,299-44*go,1.31);break
+ case ':again':add(1,'Z',216,305-60*go,0);break
+ case ':understand':add(1,'Z',230+48*go,170-62*go,.44,.6,0,112,3);break
+ case ':finish':for(let s of [1,-1])add(s,'B',348-s*(12+152*go),295+s*16,1.57,1.57,0,164+s*26);break
+ case ':name':add(1,'B',346+80*go,277+42*go,1.06,1.38,0,154,2);add(-1,'B',321,318,1.51,1.57);break
  case ':hello':add(1,'B',275-118*go,98+32*go,.64,1.12-.75*go,.1,132+58*go,2);break
  case ':palms':for(let s of [1,-1])add(s,'B',348-s*(14+32*(1-go)),357,1.56);break
  case ':thanks':add(1,'B',343-72*go,217+70*go,Math.PI,.8,.16+.76*go,124+96*go,2);break

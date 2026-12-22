@@ -250,7 +250,7 @@ function resumeCourse(){
 }
 function resumeCard(){
  const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
- return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 18 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+ return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
 }
 function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)
@@ -341,29 +341,77 @@ const signSetuPrompts=[
  ['👍','I agree with you.','मैं आपसे सहमत हूँ।'],
  ['👎','I don’t agree.','मैं सहमत नहीं हूँ।']
 ]
+const everydaySigns=[
+ [':welcome','Welcome','स्वागत है','Hold your palms up. Draw both hands in to invite someone closer.'],
+ [':name','Name','नाम','Bend one arm across your body. Touch the forearm near the elbow with your opposite fingertips.'],
+ [':help','Help','मदद','Place a thumbs-up on the other palm. Lift your hands together.'],
+ [':food','Food','खाना','Gather the fingertips and move them to your mouth.'],
+ [':wait','Wait','रुकिए','Bring a flat hand up near your shoulder. Keep your fingers up and your palm sideways.'],
+ [':again','Again','फिर से','Lift your hand beside your shoulder with the index pointing up.'],
+ [':understand','Understand','समझना','Touch the side of your forehead with your index fingertip.'],
+ [':finish','Finish','समाप्त','Cross your flat hands facing down, then separate them.'],
+ [':night','Good night','शुभ रात्रि','Move your hand up beside your face. Curve your fingers toward you.']
+]
+const talkingPrompts=[
+ ['👋','Hello, what’s your name?','नमस्ते, आपका नाम क्या है?','hello-what-is-your-name','Hello You Name What'],
+ ['🍲','Have you eaten?','खाना खा लिया?','had-your-food','You Food Finish'],
+ ['🏡','Where do you live?','आप कहाँ रहते हैं?','where-do-you-stay','You Stay Where'],
+ ['💭','What are you doing?','आप क्या कर रहे हैं?','what-are-you-doing','You Do'],
+ ['🎂','How old are you?','आपकी उम्र क्या है?','what-is-your-age','You Age What'],
+ ['☕','Tea or coffee?','चाय या कॉफ़ी चाहिए?','do-you-want-tea-or-coffee','You Want Tea Or Coffee'],
+ ['🏢','Do you go to the office?','क्या आप दफ़्तर जाते हैं?','do-you-go-to-office','You Office Go Yes'],
+ ['🤝','Nice to meet you.','आपसे मिलकर अच्छा लगा।','nice-to-meet-you','Nice Meet You'],
+ ['📓','Finished your homework?','होमवर्क पूरा किया?','did-you-finish-homework','You Homework Finish']
+]
+const vocabShorts=[
+ ['🕐','Time','समय','xVG12PvJrwI'],['🤝','Meet','मिलना','0Dp1Juf35Tc'],['✍️','Write','लिखना','wHe8t6tLx54'],
+ ['🪶','Easy','आसान','bDRubbgNPbE'],['💬','Behaviour','व्यवहार','Ao2v9Tu1RCw'],['😟','Worry','चिंता','KAibUQXDkMk'],
+ ['👍','Agree','सहमत होना','DaC4r1PzF3M'],['🏁','Finish','समाप्त','EkXZNPHo_Us'],['😣','Tension','तनाव','4HOAP78LzcI'],
+ ['👎','Hate','नफ़रत','pAemu_T5VDI'],['💻','Technology','तकनीक','D2b2acsRXKc'],['💰','Rich','धनी','VAd0qmD03Is'],
+ ['🎭','Actress','अभिनेत्री','usQboPjGDYI'],['👋','Welcome','स्वागत','qwoiPhHEBsQ'],['👣','Follow','पालन करना','rvkMm4vSz-8'],
+ ['⏰','Punctual','समय का पाबंद','Did6_WOo1Ik'],['🌅','Greetings','अभिवादन','TMmOpBFUeLk'],['📆','Days of the week','सप्ताह के दिन','W-x-SblVNn8']
+]
+const reelSets=[shortSigns,signSetuPrompts,everydaySigns,talkingPrompts,vocabShorts.slice(0,9),vocabShorts.slice(9)]
+const reelNames=['Greetings','Daily phrases','Useful signs','Conversations','Vocabulary 1–9','Vocabulary 10–16 + extras']
+function arrangeSign(j,b){
+ const s=reelState,words=talkingPrompts[s.i][4].split(' ')
+ if(j!==s.step){$('#orderTip').textContent='Try again. Watch the order in the demonstration.';return}
+ b.disabled=true
+ s.step++
+ $('#orderTip').textContent=words.slice(0,s.step).join(' → ')+(s.step===words.length?' ✓':'')
+}
+function signerClip(id){
+ $('#signerClip').innerHTML='<iframe title="Vocabulary with ISL" allowfullscreen src="https://www.youtube-nocookie.com/embed/'+id+'"></iframe>'
+}
 const reelURL='https://www.instagram.com/reel/Dg7eRGNhQwo/'
 let reelState
 function reelPage(set=0,i=-1,test=false){
  if(db.lang!=='ISL')return show(0)
  stop();cancelAnimationFrame(filmFrame);view=0;nav();scrollTo(0,0)
- const list=set?signSetuPrompts:shortSigns
- const embed=set&&i>=0&&$('#originalReel iframe')
+ const list=reelSets[set],avatar=set===0||set===2
+ const embed=set===1&&i>=0&&$('#originalReel iframe')
  const done=n=>!!record().reels?.[set+'-'+n]
  const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches
- const state=reelState={set,i,test,speed:1,mirror:false,run:!reduced&&effectsOn,time:0}
+ const state=reelState={set,i,list,step:0,test,speed:1,mirror:false,run:!reduced&&effectsOn,time:0}
  const back=btn('← '+(i<0?'Learn':'All 9'),i<0?'show(0)':'reelPage('+set+')')
  const head='<div class=bar>'+back+'<small>ISL · '+list.filter((_,n)=>done(n)).length+' / 9 practised</small></div>'
  let html=''
  if(i<0){
-  html='<h1>Sign reels</h1><div class=buttons>'+btn('Tutor signs','reelPage(0)',set?'':'active')+btn('Daily phrases','reelPage(1)',set?'active':'')+'</div><p>'+(set?'Choose a phrase to practise with the original SignSetu reel. Follow the matching tile in the video.':'Tap a sign to slow it down or practise in the mirror. These avatar studies await signer review.')+'</p>'
-  html+='<div class=reelTiles>'+list.map(([code,name],n)=>btn((set?'<span>'+code+'</span>':'<canvas id=tile'+n+' width=180 height=120 aria-hidden=true></canvas>')+'<strong>'+(done(n)?'✓ ':'')+name+'</strong>','reelPage('+set+','+n+')','signTile')).join('')+'</div>'
-  if(!set)html+='<div class=buttons>'+btn('Guess the sign','guessReel()','primary')+btn(state.run?'Pause':'Play','pauseReel(this)')+'</div>'
+  html='<h1>Sign reels</h1><div class=buttons>'+reelNames.map((name,k)=>btn(name,'reelPage('+k+')',set===k?'active':'')).join('')+'</div><p>'+(set>=4?'Vocabulary with ISL · Watch the original Short, then practise the highlighted word.':set===3?'Talking Hands · Watch each conversation example and try its sign order.':set===1?'Choose a phrase to practise with the original SignSetu reel. Follow the matching tile in the video.':'Tap a sign to slow it down or practise in the mirror. These avatar studies await signer review.')+'</p>'
+  html+='<div class=reelTiles>'+list.map(([code,name],n)=>btn((!avatar?'<span>'+code+'</span>':'<canvas id=tile'+n+' width=180 height=120 aria-hidden=true></canvas>')+'<strong>'+(done(n)?'✓ ':'')+name+'</strong><small lang=hi>'+list[n][2]+'</small>','reelPage('+set+','+n+')','signTile')).join('')+'</div>'
+  if(avatar)html+='<div class=buttons>'+btn('Guess the sign','guessReel()','primary')+btn(state.run?'Pause':'Play','pauseReel(this)')+'</div>'
  }else{
   const [code,name,hindi,cue]=list[i]
   html='<h1>'+(test?'What did the tutor sign?':name)+'</h1>'
   if(!test)html+='<p lang=hi>'+hindi+'</p>'
   html+='<div class=reelPair><div>'
-  if(set){
+  if(set>=4){
+   const part=(set-4)*9+i+1
+   html+='<div class=panel><small>Vocabulary with ISL · '+(part<=16?'Part '+part:'Bonus')+'</small><div id=signerClip>'+btn('Load original Short','signerClip(reelState.list[reelState.i][3])','primary wide')+'</div><a target=_blank rel=noopener href="https://www.youtube.com/shorts/'+cue+'">Watch on YouTube ↗</a></div>'
+  }else if(set===3){
+   const words=list[i][4].split(' ')
+   html+='<div class=panel><a target=_blank rel=noopener href="https://talkinghands.co.in/sentences/'+cue+'">Watch on Talking Hands ↗</a><h2>Build the sign order</h2><p>Choose the labels in the order shown by the signer.</p><div class=buttons>'+words.map((word,j)=>btn(word,'arrangeSign('+j+',this)')).reverse().join('')+'</div><p role=status id=orderTip></p></div>'
+  }else if(set===1){
    html+='<div class=panel><small>SignSetu · Row '+(1+Math.floor(i/3))+' · Column '+(1+i%3)+'</small><div class=tileMap aria-hidden=true>'+list.map((_,k)=>'<i class="'+(k===i?'target':'')+'"></i>').join('')+'</div><div id=originalReel>'+btn('Load SignSetu reel','loadSignSetu()','wide')+'<p class=note>Loads Instagram here. Camera video stays on this device.</p></div><a href="'+reelURL+'" target=_blank rel=noopener>Open original reel ↗</a></div>'
   }else{
    html+='<canvas id=reelTutor width=480 height=320 aria-label="ISL signing demonstration"></canvas><div class=buttons>'+btn(state.run?'Pause':'Play','pauseReel(this)')+btn('Replay','restartReel()')+btn('½ speed','reelSpeed(this)')+btn('Left hand','mirrorReel(this)')+'</div>'
@@ -373,20 +421,20 @@ function reelPage(set=0,i=-1,test=false){
    const choices=[i,(i+2)%9,(i+5)%9],offset=Math.floor(Math.random()*3)
    html+='<div id=reelAnswers>'+choices.map((_,n)=>choices[(n+offset)%3]).map(k=>btn(list[k][1],'answerReel('+k+',this)','wide')).join('')+'</div><p id=reelResult role=status></p>'
   }else{
-   html+='<p>'+(cue||'Watch your tile, then try the whole phrase from memory.')+'</p><div id=reelMirror></div>'+btn(pinned?.active&&!privateView?'Stop camera':'Practise with camera','reelCamera(this)','wide')+'<p class=note>Mirror practice · self-check only. Compare hand position, movement and expression.</p>'+btn(done(i)?'✓ Practised · next':'I practised · next','markReel()','primary wide')+btn(i===8?'Back to grid':'Next →','reelPage('+set+','+(i===8?-1:i+1)+')','wide')
+   html+='<p>'+(avatar?cue:set===1?'Watch your tile, then try the whole phrase from memory.':'Try the sign from memory, then compare it with the signer.')+'</p><div id=reelMirror></div>'+btn(pinned?.active&&!privateView?'Stop camera':'Practise with camera','reelCamera(this)','wide')+'<p class=note>Mirror practice · self-check only. Compare hand position, movement and expression.</p>'+btn(done(i)?'✓ Practised · next':'I practised · next','markReel()','primary wide')+btn(i===8?'Back to grid':'Next →','reelPage('+set+','+(i===8?-1:i+1)+')','wide')
   }
   html+='</div></div>'
  }
- main.innerHTML='<section class=reelLab>'+head+html+(!set?'<p class=note>ISL references · <a href="https://usesignify.org/learn/basics" target=_blank rel=noopener>Basics</a> · <a href="https://usesignify.org/learn/phrases" target=_blank rel=noopener>Everyday signs</a></p>':'')+'</section>'
+ main.innerHTML='<section class=reelLab>'+head+html+(avatar?'<p class=note>ISL references · <a href="https://usesignify.org/learn/basics" target=_blank rel=noopener>Basics</a> · <a href="https://usesignify.org/learn/phrases" target=_blank rel=noopener>Everyday signs</a></p>':'')+'</section>'
  placeCamera()
  if(i>=0&&!test&&pinned?.active)$('#mirrorFeed').play().catch(()=>{})
  if(embed&&$('#originalReel'))loadSignSetu()
- if(!set)animateReel(state)
+ if(avatar)animateReel(state)
 }
 function animateReel(s){
  const grid=s.i<0
- const canvases=grid?shortSigns.map((_,n)=>$('#tile'+n)):[$('#reelTutor')]
- const draw=(k,t)=>model(canvases[k],shortSigns[grid?k:s.i][0],t,3000*t,!db.avatar,palette[db.tone],0,s.mirror,true)
+ const canvases=grid?s.list.map((_,n)=>$('#tile'+n)):[$('#reelTutor')]
+ const draw=(k,t)=>model(canvases[k],s.list[grid?k:s.i][0],t,3000*t,!db.avatar,palette[db.tone],0,s.mirror,true)
  canvases.forEach((_,k)=>draw(k,.69))
  let last=0,previous=-1
  function tick(now){
@@ -423,10 +471,10 @@ function markReel(){
  award();save()
  reelPage(set,i===8?-1:i+1)
 }
-function guessReel(){reelPage(0,Math.floor(Math.random()*shortSigns.length),true)}
+function guessReel(){reelPage(reelState.set,Math.floor(Math.random()*9),true)}
 function answerReel(k,b){
  const i=reelState.i
  if(k!==i){b.disabled=true;$('#reelResult').textContent='Try again. Watch the hands and face.';restartReel();return}
- $('#reelAnswers').innerHTML=btn('Another sign','guessReel()','primary wide')+btn('Practise this sign','reelPage(0,'+i+')','wide')
- $('#reelResult').textContent='✓ '+shortSigns[i][1]+' · '+shortSigns[i][2]
+ $('#reelAnswers').innerHTML=btn('Another sign','guessReel()','primary wide')+btn('Practise this sign','reelPage('+reelState.set+','+i+')','wide')
+ $('#reelResult').textContent='✓ '+reelState.list[i][1]+' · '+reelState.list[i][2]
 }

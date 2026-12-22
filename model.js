@@ -196,6 +196,7 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  for(let i=0;i<2;i++){
   let w=hands[i]?.wrist||[i?447:243,460,40],a=[cx+(i?83:-83),299+1.5*breath,-13]
   let elbow=[i?(hands[1]?Math.min(530,w[0]+148):467):rest?231:Math.max(82,w[0]+35),Math.min(410,w[1]+156),45]
+  if(L===':name'&&i)elbow=[460,318,110]
   link(a,elbow,34,cloth);orb(a,34,cloth);orb(elbow,25,skin)
   link(elbow,w,20,skin);link(elbow,lerp3(elbow,w,.45),24,skin)
   link(a,lerp3(a,elbow,.66),36,cloth)

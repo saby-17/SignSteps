@@ -128,3 +128,19 @@ reels.run("reelPage(0,3,true);answerReel(3,{});db.rewards['day:'+localDay()]=tru
 assert(reels.el('#reelResult').textContent.includes('How are you?'))
 assert(boot().run("record().reels['0-3'] && !unlock(1)"))
 console.log('Reel grid, avatar poses, phrase links, quiz and separate practice marks passed')
+for(let set=0;set<6;set++){
+ reels.run('reelPage('+set+')')
+ assert.equal((reels.el('main').innerHTML.match(/class="signTile"/g)||[]).length,9)
+ for(let i=0;i<9;i++){
+  reels.run('reelPage('+set+','+i+')')
+  const html=reels.el('main').innerHTML
+  assert(html.includes(['reelTutor','Open original reel','reelTutor','talkinghands.co.in','youtube.com','youtube.com'][set]))
+  if(set===3){
+   reels.run('arrangeSign(1,{});reelState.list[reelState.i][4].split(" ").forEach((_,j)=>arrangeSign(j,{}))')
+   assert(reels.el('#orderTip').textContent.includes('✓'))
+  }
+ }
+}
+reels.run("reelPage(2,2,true);answerReel(2,{})")
+assert(reels.el('#reelResult').textContent.includes('Help'))
+console.log('All 54 bilingual prompts, sign order and both guessing games passed')
