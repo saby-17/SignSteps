@@ -26,7 +26,7 @@ function nav(){
  $('nav').innerHTML=[0,6,7,5,1,2,3,4].map(tab).join('')
  $('#mobile').innerHTML=[0,6,5,7].map(tab).join('').replace('Live play','Live').replace('Live translator','Translate')+btn('<span>•••</span>More','toggleMenu()')
  $('#more').hidden=true
- $('#more').innerHTML=[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Voice on / off','toggleVoice()')+btn('Music on / off','toggleMusic()')
+ $('#more').innerHTML=btn('↓ Install app','installHelp()','installLink')+[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Voice on / off','toggleVoice()')+btn('Music on / off','toggleMusic()')
 }
 function toggleMenu(){$('#more').hidden=!$('#more').hidden}
 function show(v){window.speechSynthesis?.cancel();if(typeof endChat==='function')endChat();if(v!==7&&typeof location!=='undefined'&&location.hash==='#translator')history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
@@ -370,3 +370,48 @@ function toggleMusic(){
  }
  chime();musicTimer=setInterval(chime,810);soundTools()
 }
+
+// Installation is optional. The same course and local saves work in a browser tab.
+function installHelp(){
+ $('#more').hidden=true
+ const dialog=$('#getApp')
+ if(!dialog.open)dialog.showModal()
+}
+function initInstall(){
+ const promptButton=$('#installNow'),dialog=$('#getApp'),tip=$('#installTip')
+ let pending=null
+ const installed=()=>{document.documentElement.dataset.installed='yes';dialog.close()}
+ const standalone=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone
+ if(standalone)installed()
+ const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+ const android=/Android/.test(navigator.userAgent)
+ tip.textContent=apple?'In Safari, tap Share → Add to Home Screen. Turn on Open as Web App if shown, then tap Add.':android?'Open in Chrome. Tap ⋮ → Add to Home screen → Install. If you opened this inside another app, choose Open in Chrome first.':'Use the install icon in the address bar of Chrome or Edge. On a phone, open in Chrome or Safari and choose Add to Home Screen.'
+ window.addEventListener('beforeinstallprompt',event=>{
+  event.preventDefault();pending=event;promptButton.hidden=false
+ })
+ window.addEventListener('appinstalled',installed)
+ promptButton.onclick=async()=>{
+  if(!pending)return
+  const event=pending
+  pending=null;promptButton.hidden=true
+  try{
+   await event.prompt()
+   if((await event.userChoice).outcome==='accepted')dialog.close()
+  }catch{tip.focus()}
+ }
+ const status=$('#offlineReady')
+ status.textContent='Offline setup is unavailable here. Open the public site in your browser.'
+ if('serviceWorker' in navigator&&window.isSecureContext){
+  status.textContent='Preparing offline lessons…'
+  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(registration=>{
+   const installing=registration.installing
+   installing?.addEventListener('statechange',()=>{
+    if(installing.state==='redundant'&&!registration.active)status.textContent='Reconnect and reload to prepare offline lessons.'
+   })
+   return navigator.serviceWorker.ready
+  }).then(()=>{status.textContent='✓ Lessons, avatar practice and quizzes are ready offline.'})
+  .catch(()=>{status.textContent='Offline setup failed. Reconnect and reload to try again.'})
+ }
+ if(!standalone&&new URLSearchParams(location.search).has('install'))installHelp()
+}
+if(typeof navigator!=='undefined'&&typeof window.matchMedia==='function'&&$('#getApp')?.showModal)initInstall()

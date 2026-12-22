@@ -1,6 +1,23 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>SignSteps • 3D signing tutors</title>
+<meta name="theme-color" content="#131f24">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="SignSteps">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icon-180.png">
+<link rel="icon" href="./icon-192.png">
 <link rel=stylesheet href=studio.css>
 <link rel=stylesheet media=print onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap">
 <body>
 <header><div class=logo><i><b></b><b></b><b></b></i>SignSteps</div><div class=appearance><select aria-label="Appearance" id=appearance onchange="applyAppearance(this.value)"><option value=day>☀ Day</option><option value=dark selected>◐ Dark</option><option value=night>☾ Night</option></select><button id=effects aria-pressed=true aria-label="Toggle decorative animations" title="Toggle decorative animations" onclick="setEffects(!effectsOn)">✦</button></div><nav></nav><div id=mobile></div><div id=more hidden></div><div class=language><div id=soundTools></div><button id=toggleCam class=wide onclick="toggleDock()">Start camera</button><label>Language <select id=lang aria-label="Sign language"><option>ISL</option><option>ASL</option></select></label></div></header><div id=workspace><main></main><section id=dock aria-label="My camera" hidden><div class=bar><strong>My camera</strong></div><video id=mirrorFeed muted autoplay playsinline></video><div id=dockText role=status></div><button id=retryDock hidden onclick="toggleDock()">Retry camera</button><button id=offDock onclick="cameraOff()" aria-label="Stop camera">×</button></section></div><footer>SignSteps · Free practice · Saved in this browser</footer>
+<dialog id="getApp" aria-labelledby="installTitle">
+<form method="dialog"><button aria-label="Close install instructions">×</button></form>
+<img width="72" height="72" src="./icon-192.png" alt="">
+<h2 id="installTitle">Install SignSteps</h2>
+<p>Open your lessons from your home screen. No login needed.</p>
+<button class="primary wide" id="installNow" hidden>Install app</button>
+<p id="installTip"></p>
+<p class="note">Progress stays on this device. Before changing browsers, export a backup from Resources.</p>
+<div id="offlineReady" role="status">Preparing offline lessons…</div>
+<p class="note">Connect to the internet for live tracking, external videos and online services.</p>
+</dialog>
 <script src=data.js></script><script src=alphabet.js></script><script src=india.js></script><script src=course.js></script><script src=model.js></script><script src=studio.js></script><script src=live.js></script><script src=conversation.js></script><script src=directory.js></script><script src=movement.js></script><script src=translator.js></script><script src=app.js></script></body></html>

@@ -60,3 +60,9 @@ Select ISL on Learn and open Sign reels. Nine original experimental avatar demon
 Daily phrases maps nine prompts to the original SignSetu reel at https://www.instagram.com/reel/Dg7eRGNhQwo/ . Instagram loads only after the user requests the embed. No video is bundled. Browser settings or Instagram may restrict playback. Practice ticks are stored separately per set, included in progress backups, and never unlock course chapters.
 
 The six sets include 18 experimental tutor animations, 9 SignSetu prompts, 9 sign-order activities linked to the corresponding Talking Hands sentence lessons (https://talkinghands.co.in/dictionary/you), and 18 original creator links from https://www.youtube.com/@vocabularywithisl/shorts (Parts 1–16, greetings, weekdays). Each vocabulary title highlights an example from that Short. YouTube embeds are optional. Sign-order labels describe the linked example, not all valid ISL variants.
+
+## Install SignSteps
+
+Open the public site with ?install=1 or use Install SignSteps on Learn. This progressive web app starts in standalone mode. Use the same browser and site address as your existing save. Back up progress from Resources before changing browsers or devices. Installed web apps can have separate storage.
+
+Serve the site at HTTPS or localhost. After the first successful setup, core lessons, local avatar demos and quizzes work offline. External videos, online services and camera recognition assets need internet. The service worker caches only listed static assets. Increment the cache version in sw.js whenever the offline bundle changes. Test with node pwa.cjs.

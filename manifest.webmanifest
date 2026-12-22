@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "SignSteps – Learn ISL & ASL",
+  "short_name": "SignSteps",
+  "description": "Practise Indian and American Sign Language with animated tutors, quizzes and camera feedback.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#131f24",
+  "theme_color": "#131f24",
+  "lang": "en",
+  "categories": ["education"],
+  "icons": [
+    {"src":"icon-192.png","type":"image/png","sizes":"192x192"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512"},
+    {"src":"icon-512.png","type":"image/png","sizes":"512x512","purpose":"maskable"}
+  ],
+  "shortcuts": [{"name":"Live translator","url":"./#translator","icons":[{"src":"icon-192.png","sizes":"192x192"}]}]
+}
