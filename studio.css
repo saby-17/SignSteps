@@ -325,3 +325,19 @@ html[data-installed=yes] .installLink,#installNow[hidden]{display:none!important
 #handCount{color:var(--green)}
 .trainingRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 0}
 .trainingRow strong{overflow-wrap:anywhere;margin-right:auto}
+
+.reviewHub{max-width:800px;margin:auto}
+.reviewHub .panel{margin:12px 0}
+.dailyFive{background:linear-gradient(120deg,var(--panel),var(--bg));border:2px solid var(--green)}
+.dailyFive small{color:var(--green)}
+.deckGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.deckGrid .deck{display:flex;flex-direction:column;align-items:flex-start}
+.deck p{flex:1}
+.deckGrid button{overflow-wrap:anywhere;padding:14px 8px}
+.starSign{font-size:12px;padding:8px 12px;margin:6px 0 10px}
+.starSign[aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+.recallChart{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;align-items:end}
+.recallChart span{display:block;margin:6px auto;background:var(--green);width:65%;max-width:40px;border-radius:8px 8px 2px 2px}
+.recallChart small{font-size:11px;letter-spacing:0}
+#drillHint{margin:14px 0}
+@media(max-width:580px){.reviewHub .deckGrid{grid-template-columns:1fr;gap:0}.reviewHub .panel{padding:15px}}

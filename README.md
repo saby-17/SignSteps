@@ -80,3 +80,9 @@ Animation references include Lifeprint (ASL HOW and NAME) and Talking Hands (ISL
 ASL letter practice loads the existing Hugging Face ASLNow network for secondary handshape suggestions. The exercise still checks the target independently. The ISL translator uses paired hand geometry in Auto and Letters. These are experimental matches. Similar shapes may need confirmation.
 
 In Live translator → Auto, use Teach me a sign and add examples with the same name. Banded dynamic time warping compares 7-point sequences across several time windows. Close matches to different names are withheld. Up to 40 examples are kept locally per profile and language. No video is saved. Gesture examples are separate from progress backups.
+
+### Review studio
+
+Visit `/#review` or choose Review studio on Learn. Daily Five starts with due signs, then draws from unlocked lessons. A wrong first answer or revealed answer enters the review queue. Each correct review on a new day advances the interval through 1, 3, 7 and 14 days. The seven-day chart counts first attempts in graded quizzes and review, excluding self-checks. Completing Daily Five counts toward the existing shared daily reward. Reviews never grant chapter passes.
+
+Save favourites from a lesson or Directory. Favourites, review dates and weekly activity are stored per language in browser progress and included in backup and restore. Old scores do not contain per-sign history.

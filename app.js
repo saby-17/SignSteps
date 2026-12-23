@@ -26,12 +26,12 @@ function nav(){
  $('nav').innerHTML=[0,6,7,5,1,2,3,4].map(tab).join('')
  $('#mobile').innerHTML=[0,6,5,7].map(tab).join('').replace('Live play','Live').replace('Live translator','Translate')+btn('<span>•••</span>More','toggleMenu()')
  $('#more').hidden=true
- $('#more').innerHTML=btn('↓ Install app','installHelp()','installLink')+[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Voice on / off','toggleVoice()')+btn('Music on / off','toggleMusic()')
+ $('#more').innerHTML=btn('★ Review studio','reviewHub()')+btn('↓ Install app','installHelp()','installLink')+[1,2,3,4].map(tab).join('')+btn('Camera on / off','toggleDock();toggleMenu()')+btn('Voice on / off','toggleVoice()')+btn('Music on / off','toggleMusic()')
 }
 function toggleMenu(){$('#more').hidden=!$('#more').hidden}
-function show(v){window.speechSynthesis?.cancel();if(typeof endChat==='function')endChat();pickingScene=false;if(typeof location!=='undefined'&&(location.hash==='#conversation'||v!==7&&location.hash==='#translator'))history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
+function show(v){window.speechSynthesis?.cancel();if(typeof endChat==='function')endChat();pickingScene=false;if(typeof location!=='undefined'&&(location.hash==='#review'||location.hash==='#conversation'||v!==7&&location.hash==='#translator'))history.replaceState(null,'',location.pathname+location.search);thumbs?.disconnect();cancelAnimationFrame(filmFrame);stop();view=v;nav();scrollTo(0,0);[mapPage,quiz,names,custom,resources,lobby,directory,translator][v]()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#more').hidden=true})
-lang.onchange=()=>{dirSearch='';db.lang=lang.value;chapter=resumeIndex();save();unit=query='';if(pickingScene||chat?.scene!=null)return scenePicker();show(view===6||view===7?view:0)}
+lang.onchange=()=>{dirSearch='';db.lang=lang.value;chapter=resumeIndex();save();unit=query='';if(pickingScene||chat?.scene!=null)return scenePicker();if(main.querySelector?.('.reviewHub, #drillHint, .reviewResult'))return reviewHub();show(view===6||view===7?view:0)}
 function resources(){main.innerHTML='<h1>Signing resources</h1>'+previousProgress()+'<div class=panel><h2>Indian Sign Language</h2><a href="https://islrtc.nic.in/document-category/awareness-material/">ISLRTC alphabet and numbers ↗</a> · <a href="https://islrtc.nic.in/">ISLRTC · Government of India ↗</a> · <a href="https://islrtc.nic.in/isl-dictionary/">ISL Dictionary ↗</a><h2>American Sign Language</h2><a href="https://www.lifeprint.com/asl101/pages-signs/n/numbers1-10.htm">Numbers ↗</a> · <a href="https://www.lifeprint.com/asl101/pages-signs/m/momdad.htm">Family ↗</a> · <a href="https://www.handspeak.com/word/2460/">Letter A ↗</a> · <a href="https://www.strongasl.com/american-sign-language-dictionary/alphabet/b">Letter B ↗</a> · <a href="https://gallaudet.edu/asl-connect/">Gallaudet University · ASL Connect ↗</a> · <a href="https://www.nidcd.nih.gov/health/american-sign-language">NIDCD ↗</a></div><h2>'+db.lang+' video references</h2><div class=grid>'+videos.map(v=>'<a class=link target=_blank rel=noopener href="https://www.youtube.com/watch?v='+v[db.lang==='ISL'?1:2]+'">'+v[0]+' ↗</a>').join('')+'</div><div class=panel><h2>About this beta</h2><p><a href="https://www.strongasl.com/learn/asl-alphabet-and-fingerspelling/learn-the-asl-alphabet">ASL alphabet reference ↗</a></p><p>ISL and ASL signs are stylised learning models awaiting instructor review. Video links provide extra reference material. Camera checks are experimental. Only selected handshapes and movements are checked. Compare your palm direction, location, face and movement yourself. Progress is local to this browser.</p>'+btn('Export progress','backup()')+' <label>Restore <input type=file accept=".json" onchange="restore(this)"></label></div>';placeCamera()}
 function backup(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(db)],{type:'application/json'}));a.download='SignSteps-progress.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 async function restore(f){try{let data=JSON.parse(await f.files[0].text());for(let k of ['ISL','ASL'])if(!Array.isArray(data[k])||!data[k].every(i=>Number.isInteger(i)&&i>=0&&i<48))throw Error();for(let k of (data.lastDay>=db.lastDay||db.lastDay==null?['lastDay','hearts','streak']:[]))if(Number.isSafeInteger(data[k])&&data[k]>=0&&data[k]<=(k==='hearts'?5:localDay()))db[k]=data[k]
@@ -40,6 +40,7 @@ for(const key of Object.keys(data.rewards||{})){
 }
 db.robotSteps??={};for(let key of alphabet)if(data.robotSteps?.[key] && !db.robotSteps[key])db.robotSteps[key]='self';for(let k of ['ISL','ASL'])db[k]=[...new Set([...db[k],...data[k]])];for(const l of ['ISL','ASL']){
  let a=data.paths?.[l];if(!a)continue
+ restoreRecall(db.paths[l],a.recall,l)
  if(Number.isInteger(a.last)&&a.last>=0&&a.last<chaptersFor(l).length){
   db.paths[l].last=a.last
   if(chaptersFor(l)[a.last][2].includes(a.cursor))db.paths[l].cursor=a.cursor
@@ -191,7 +192,8 @@ if(document.documentElement){
 }
 initPath()
 appReady=true
-if(typeof location!=='undefined'&&location.hash==='#conversation')scenePicker()
+if(typeof location!=='undefined'&&location.hash==='#review')reviewHub()
+else if(typeof location!=='undefined'&&location.hash==='#conversation')scenePicker()
 else show(typeof location!=='undefined'&&location.hash==='#translator'?7:0)
 if(typeof document.createElement==='function')soundTools()
 

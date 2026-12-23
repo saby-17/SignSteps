@@ -194,7 +194,7 @@ function mountStudio(x){
 }
 function progress(){
  let a=stats(chapter)
- $('#below').innerHTML='<div class=bar><h2>'+chapters()[chapter][0]+' · '+a.n+'/'+a.size+'</h2><div class=buttons>'+btn('← Chapters','show(0)')+btn('Chapter test','mode="read";show(1)'.replaceAll('"',"'"),'primary')+'</div></div><div class="keys '+(chapter===0?'':'words')+'">'+items().map((x,i)=>btn(label(x)+(record().done[markKey(chapter,x)]?'<sup>✓</sup>':''),'enter(chapter,items()['+i+'])',sequence===x?'active':'')).join('')+'</div><p class=note>Beta demonstrations await fluent instructor review. '+(db.lang==='ISL'?'Compare with the <a target=_blank href="https://cdnbbsr.s3waas.gov.in/s3f7e2b2b75b04175610e5a00c1e221ebb/uploads/2025/06/'+(chapter===1||chapter===4?'20250602595994688':'202506021220778202')+'.pdf">ISLRTC chart ↗</a>.':'')+'</p>'
+ $('#below').innerHTML='<div class=bar><h2>'+chapters()[chapter][0]+' · '+a.n+'/'+a.size+'</h2><div class=buttons>'+starButton(sequence)+btn('← Chapters','show(0)')+btn('Chapter test','mode="read";show(1)'.replaceAll('"',"'"),'primary')+'</div></div><div class="keys '+(chapter===0?'':'words')+'">'+items().map((x,i)=>btn(label(x)+(record().done[markKey(chapter,x)]?'<sup>✓</sup>':''),'enter(chapter,items()['+i+'])',sequence===x?'active':'')).join('')+'</div><p class=note>Beta demonstrations await fluent instructor review. '+(db.lang==='ISL'?'Compare with the <a target=_blank href="https://cdnbbsr.s3waas.gov.in/s3f7e2b2b75b04175610e5a00c1e221ebb/uploads/2025/06/'+(chapter===1||chapter===4?'20250602595994688':'202506021220778202')+'.pdf">ISLRTC chart ↗</a>.':'')+'</p>'
 }
 function graded(){return !!sequence&&[...sequence].every(k=>moving(k)?movement.has(label(k)):reviewedCodes[db.lang].includes(k))}
 function practiceOptions(){stop();celebrate=0
@@ -227,7 +227,7 @@ function nextRound(){
  const headline=mode==='word'&&!unlock(i)?'Name practice · chapter still locked':mode==='give'?'Take a Read a sign test to advance.':best.star?'★ Chapter cleared!':best.clear?'✓ Chapter passed · 4/5 earns a star.':'Score 3/5 to pass and 4/5 for a star.'
  const forward=mode==='read'&&best.clear&&next?btn('Next chapter · '+next[0]+' →','enter('+(i+1)+')','primary wide'):''
  scrollTo(0,0)
- main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+headline+'</h2>'+forward+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+(unlock(i)?btn('Review','enter('+i+')'):btn('Review names','show(2)'))+'</div>'
+ main.innerHTML='<div class="panel center"><small>'+db.lang+' · '+chapters()[i][0]+'</small><h1>'+total+' / 5</h1><p>'+(mode==='give'?'Self-reported matches · ungraded':'First-attempt matches · +'+(xp()-before)+' XP')+'</p><h2>'+headline+'</h2>'+forward+btn('Review studio','reviewHub()','wide')+btn('Play again','quiz()','primary')+' '+btn('Chapters','show(0)')+' '+(unlock(i)?btn('Review','enter('+i+')'):btn('Review names','show(2)'))+'</div>'
  placeCamera()
 }
 
@@ -250,7 +250,7 @@ function resumeCourse(){
 }
 function resumeCard(){
  const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
- return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Signed conversations','scenePicker()','primary')+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+ return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Review studio · '+reviewSets().due.length+' due','reviewHub()')+btn('Signed conversations','scenePicker()','primary')+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
 }
 function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)

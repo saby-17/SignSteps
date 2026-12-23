@@ -198,3 +198,36 @@ async function testDialogue(){
  console.log('Bilingual branching, camera threshold, model selection and name practice passed')
 }
 testDialogue().catch(error=>{console.error(error);process.exitCode=1})
+
+function testRecall(){
+ const {run}=boot()
+ run("db.lang='ASL';record().recall=null;record().scores={};db.rewards['day:'+localDay()]=true;toggleStar({},'A');reviewHub()")
+ assert(run("reviewSets().saved.includes('A')"))
+ assert(boot().run("db.lang='ASL';recallData().stars.A"))
+ run("db.lang='ISL';record().recall=null")
+ assert(!run('recallData().stars.A'))
+ for(const lang of ['ISL','ASL']){
+  run("db.lang='"+lang+"';record().scores={};chapter=0;mode='read';quiz();result(false)")
+  const missed=run('answerWord')
+  assert.equal(run('reviewSets().due[0]'),missed)
+  run("reviewHub();startDrill('daily')")
+  assert.equal(run('sequence'),missed)
+  for(let n=0;n<5;n++){
+   assert.equal(run('drill.options.length'),4)
+   run("checkDrill(drill.options.findIndex(x=>"+(n?'x===sequence':'x!==sequence')+"));checkDrill(0);nextDrill()")
+  }
+  assert.equal(run('drill.hits'),4)
+  assert.equal(run('recallData().days[localDay()].tries'),6)
+  assert(run('recallData().days[localDay()].daily'))
+  assert.equal(run('resumeIndex()'),0)
+  run('retryDrill();checkDrill(drill.options.indexOf(sequence));nextDrill()')
+  assert.equal(run('reviewSets().due.length'),0)
+  assert.equal(run('recallData().cards[sequence].due'),run('localDay()+1'))
+  assert(run("(()=>{const p={};restoreRecall(p,recallData(),db.lang);return p.recall.days[localDay()].daily&&p.recall.cards[sequence].level===1})()"))
+  run("globalThis.oldDay=localDay;localDay=()=>oldDay()+1")
+  assert.equal(run('reviewSets().due.length'),5)
+  run("localDay=oldDay")
+ }
+ console.log('Daily challenge, mistakes, spacing, favourite reload, isolation and restore passed')
+}
+testRecall()

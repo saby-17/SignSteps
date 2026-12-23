@@ -10,7 +10,7 @@ async function test(){
  const origin='https://example.org/steps/',events={},store=new Map(),deleted=[]
  const self={location:{href:origin+'sw.js'},clients:{claim(){}},addEventListener:(name,fn)=>events[name]=fn}
  const cache={addAll:async requests=>{for(const r of requests)store.set(r.url,fs.readFileSync(r.url.slice(origin.length)))},match:url=>store.get(url)}
- const caches={async open(){return cache},async keys(){return ['other-app','signsteps-shell-old','signsteps-shell-3']},async delete(k){deleted.push(k)}}
+ const caches={async open(){return cache},async keys(){return ['other-app','signsteps-shell-old','signsteps-shell-4']},async delete(k){deleted.push(k)}}
  let offline=true
  const fetch=async()=>{if(offline)throw Error('offline');return {ok:true}}
  vm.runInNewContext(read('sw.js'),{self,caches,fetch,URL,Request})

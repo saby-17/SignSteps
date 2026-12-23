@@ -79,7 +79,7 @@ function names(){
 function spell(e){e.preventDefault();lastWord=$('#namefield').value.toUpperCase().replace(/[^A-Z]/g,'')||'MIRA';names()}
 function single(x){playWord(x);$('.tiles').outerHTML=tiles(x)}
 function stepThrough(){$('#below').innerHTML='<div class=panel><h2>Watch one letter</h2>'+Array.from(lastWord,x=>btn(x,"single('"+x+"')")).join(' ')+' '+btn('Whole name','names()','primary')+'</div>';$('#below').scrollIntoView({block:'nearest'})}
-function quiz(){if(!unlock(chapter))chapter=resumeIndex();scoreSaved=false;round=total=0;targets=(mode==='word'?['MIRA','DEV','ANU','JAI','RANI','ZARA','LEO','RIYA','SAM','MAYA','ARUN','NOOR']:items()).slice()
+function quiz(){if(!unlock(chapter))chapter=resumeIndex();scoreSaved=false;round=total=0;targets=(mode==='word'?recallNames:items()).slice()
  for(let j=targets.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[targets[j],targets[k]]=[targets[k],targets[j]]}
  question()}
 function question(){
@@ -90,14 +90,14 @@ function question(){
   playing=false;$('#film').style.visibility='hidden';$('.controls').hidden=true;$('#seek').hidden=true
   $('#task').innerHTML='<h1>Sign '+label(answerWord)+'</h1><p>Try from memory first. Reveal the tutor to compare your handshape.</p>'+btn('Show the sign','revealSign()','primary wide')
  }else{
-  $('#task').innerHTML='<h2>'+(mode==='word'?'Which name did you see?':chapter===0?'Which letter is this?':basics[answerWord]?'What does the sign mean?':'What did you see?')+'</h2>'+tiles(sequence,true)+'<form onsubmit="grade(event)"><input required autocomplete=off id=guess maxlength=60 placeholder="Type your answer" aria-label="Your answer"><button class=primary>Check</button></form><div id=feedback role=status></div>'+btn('Show answer','miss=true;result()','minor')
+  $('#task').innerHTML='<h2>'+(mode==='word'?'Which name did you see?':chapter===0?'Which letter is this?':basics[answerWord]?'What does the sign mean?':'What did you see?')+'</h2>'+tiles(sequence,true)+'<form onsubmit="grade(event)"><input required autocomplete=off id=guess maxlength=60 placeholder="Type your answer" aria-label="Your answer"><button class=primary>Check</button></form><div id=feedback role=status></div>'+btn('Show answer','result()','minor')
  }
 }
-function revealSign(){$('#film').style.visibility='visible';$('.controls').hidden=false;$('#seek').hidden=false;playing=true;pos=0;$('#task').innerHTML='<h2>Compare your '+label(answerWord)+'</h2><p>'+explanation(answerWord).join(' ')+'</p>'+btn('Matched · self-check','total++;nextRound()','primary wide')+btn('Needs practice','nextRound()')}
+function revealSign(){$('#film').style.visibility='visible';$('.controls').hidden=false;$('#seek').hidden=false;playing=true;pos=0;$('#task').innerHTML='<h2>Compare your '+label(answerWord)+'</h2><p>'+explanation(answerWord).join(' ')+'</p>'+btn('Matched · self-check','total++;nextRound()','primary wide')+btn('Needs practice','recallMark(answerWord,false);nextRound()')}
 function grade(e){e.preventDefault();let val=$('#guess').value.trim().toUpperCase()
  if(val.replace(/[^A-Z0-9]/g,'')===label(answerWord).replace(/[^A-Z0-9]/g,'')||answerWord==='@'&&['MOTHER','MUM'].includes(val)||answerWord==='#'&&val==='FATHER'||answerWord==='~'&&val==='THANKS'){if(!miss)total++;result(true)}
- else{miss=true;slow=true;playWord(answerWord);$('#feedback').innerHTML='<p class=warn>Try again. Watch the slow replay.</p>';$('#guess').select()}}
-function result(right){if(round===4)saveScore();$('#task').innerHTML='<div class=good>'+(right?'Correct!':'Answer')+' · '+label(answerWord)+'</div>'+(basics[answerWord]?'':tiles(answerWord))+btn(round===4?'Finish':'Next →','nextRound()','primary wide')+btn('Replay','pos=0;playing=true');pos=0;playing=true}
+ else{if(!miss)recallMark(answerWord,false);miss=true;slow=true;playWord(answerWord);$('#feedback').innerHTML='<p class=warn>Try again. Watch the slow replay.</p>';$('#guess').select()}}
+function result(right){if(!miss)recallMark(answerWord,!!right);if(round===4)saveScore();$('#task').innerHTML='<div class=good>'+(right?'Correct!':'Answer')+' · '+label(answerWord)+'</div>'+(basics[answerWord]?'':tiles(answerWord))+btn(round===4?'Finish':'Next →','nextRound()','primary wide')+btn('Replay','pos=0;playing=true');pos=0;playing=true}
 function custom(){
  playWord('L');studioPanel('<small>Character studio</small><h1>'+(db.avatar?'Avi':'Maya')+'</h1><p>Choose your tutor above the animation. Choose an accent colour and expression.</p><div class=buttons>'+palette.map((v,i)=>'<button aria-label="Colour '+(i+1)+'" style="background:'+v+';width:43px;height:43px" onclick="db.tone='+i+';save();custom()">'+(db.tone===i?'✓':'')+'</button>').join('')+'</div><p></p>'+['Relaxed','Smile','Curious'].map((n,i)=>btn(n,'db.mood='+i+';save();custom()',(db.mood||0)===i?'active':'')).join(' ')+btn('Learn with this tutor','show(0)','primary wide'),'My tutor')
 }
