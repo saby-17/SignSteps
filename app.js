@@ -56,9 +56,10 @@ clearInterval(cameraWatch)
 if(reuse){cancelAnimationFrame(loop);token++;movement.reset()}else stop()
 let id=token
 const translating=view===7,call=view===5&&live?.kind===3,temporal=track&&(translating?trMode!=='Numbers':call||view!==5&&[...sequence].some(moving)),faceState=call?live:{scanned:-Infinity}
+const letterCoach=track&&db.lang==='ASL'&&!translating&&view!==5&&/[A-Z]/.test(sequence)
 const useFace=track&&(translating?['Words','Auto'].includes(trMode):call||view!==5&&[...sequence].some(needsAnchor))
-if(temporal&&db.lang==='ASL'&&(translating?['Letters','Auto'].includes(trMode):call||/[JZ]/.test(sequence)))movement.load()
-$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal&&motionLesson()?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&!motionLesson()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
+if(letterCoach||temporal&&db.lang==='ASL'&&(translating?['Letters','Auto'].includes(trMode):call||/[JZ]/.test(sequence)))movement.load()
+$('#cam').innerHTML='<video muted playsinline></video><p id=status role=status>Waiting for camera…</p>'+(letterCoach?'<div id=letterHint class=note></div>':'')+(translating?'<progress id=trMeter aria-label="Sign detection" max=100 value=0></progress>':view===5?'<progress id=meter value=0 max=100></progress>':temporal&&motionLesson()?'<progress id=confidence aria-label="Motion confidence" max=100 value=0></progress>':track&&!motionLesson()?'<progress id=hold max=100 value=0></progress>':'')+'<canvas width=480 height=360></canvas>'+btn('Stop camera','cameraOff()')+(track&&!translating&&view!==5?btn('Mirror only','startCoach(false,false)'):'')
 let v=$('#cam video'),c=$('#cam canvas'),ctx=c.getContext('2d'),msg=$('#status')
 function retryButton(){
  if(!msg.isConnected||$('#cameraRetry'))return
@@ -150,9 +151,15 @@ else{if(useFace)locateFace(v,faceState)
 let now=performance.now(),result=tracker.detectForVideo(v,now),hands=result.landmarks
 c.latest=[hands,w,h]
 showFacing(hands,result.handednesses?.map(a=>a[0]),w,h)
-if(temporal&&(translating||call||moving(sequence[coachStep]))&&(!call||live.phase==='listen'&&!live.release)){
+if((letterCoach||temporal&&(translating||call||moving(sequence[coachStep])))&&(!call||live.phase==='listen'&&!live.release)){
  const handed=result.handednesses?.[0]?.[0]?.categoryName
  movement.push(hands.length===1?hands[0]:null,now,handed,w/h,now-faceState.face?.at<720?faceState.face:null)
+}
+if(letterCoach){
+ const goal=sequence[coachStep],el=$('#letterHint')
+ const guess=hands.length===1&&movement.letter(now)
+ const hint=movement.state==='loading'?'ASLNow · loading on device':movement.state!=='ready'?'Using handshape checks':!guess||!/[A-Z]/.test(goal||'')||'JZ'.includes(goal)||'JZ'.includes(guess)?'ASLNow · watching handshape':guess===goal?'ASLNow · possible '+goal:'ASLNow · looks closer to '+guess+' · target '+goal
+ if(el&&el.textContent!==hint)el.textContent=hint
 }
 if(translating&&chat)chat.face=now-faceState.face?.at<720?faceState.face:null
 if(translating)trState.faceSeen=now-faceState.face?.at<720

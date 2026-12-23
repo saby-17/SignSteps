@@ -74,3 +74,9 @@ Open `/#conversation` or choose Signed conversations in Learn or Live play. Four
 The browser language model, when enabled and available, maps typed replies to allowed choices. The fallback uses guided branches. Camera matching uses local landmark heuristics for selected replies and guided fingerspelling. HELP looks for a coordinated lift. It cannot verify palm contact or sentence grammar. No video is sent to the language model.
 
 Animation references include Lifeprint (ASL HOW and NAME) and Talking Hands (ISL conversation examples). The tutor uses selected key signs and experimental poses. The new sequences and expressions still need fluent signer review before use as assessed lessons.
+
+### Camera coaching and personal examples
+
+ASL letter practice loads the existing Hugging Face ASLNow network for secondary handshape suggestions. The exercise still checks the target independently. The ISL translator uses paired hand geometry in Auto and Letters. These are experimental matches. Similar shapes may need confirmation.
+
+In Live translator → Auto, use Teach me a sign and add examples with the same name. Banded dynamic time warping compares 7-point sequences across several time windows. Close matches to different names are withheld. Up to 40 examples are kept locally per profile and language. No video is saved. Gesture examples are separate from progress backups.

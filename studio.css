@@ -318,3 +318,10 @@ html[data-installed=yes] .installLink,#installNow[hidden]{display:none!important
 #sceneEntry #chatForm{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 #sceneHint{color:var(--gold)}
 #translation[lang=hi]{font-size:18px;margin:8px 0}
+
+.signalBox{margin:14px 0;padding:14px 16px;background:var(--bg);border-radius:16px;border:1px solid var(--blue)}
+.signalBox .bar{margin-bottom:6px}
+#signalEngine,.trainingRow span{color:var(--blue);font-size:14px}
+#handCount{color:var(--green)}
+.trainingRow{display:flex;align-items:center;flex-wrap:wrap;gap:4px;padding:8px 0}
+.trainingRow strong{overflow-wrap:anywhere;margin-right:auto}
