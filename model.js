@@ -173,9 +173,10 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
  }
  if(rest&&!detail)hands=[]
  if(!detail){
+ const expression=typeof chat!=='undefined'&&chat?.scene!=null&&view===7&&playing?chat.expression:''
  const cheerful=[':hello',':bye',':morning',':thanks'].includes(L)||smiles||win||L==='+'||L==='~'||db.mood===1,concern=(L==='-'||L===':sorry')&&!win
  const lift=concern?-.8:cheerful?1:db.mood===2?0:.46
- const cx=348+(attentive?4*sin(time*.002):1.4*breath),cy=147+1.8*breath+nod*10*sin(nod*7)-(win?sin(win*Math.PI*3)**2*10:0)+((L==='!'||L===':yes')?5*sin(t*12)*raise:0)
+ const cx=348+(attentive?4*sin(time*.002):1.4*breath),cy=147+(expression==='wh'?6*raise:0)+1.8*breath+nod*10*sin(nod*7)-(win?sin(win*Math.PI*3)**2*10:0)+((L==='!'||L===':yes')?5*sin(t*12)*raise:0)
  const cloth=female?0x85776e:trim,shadow=female?0x462638:0x231e29
  ball(cx,392,-28,119,145,79,cloth)
  ball(cx,300,-42,113,46,55,cloth)
@@ -241,8 +242,8 @@ function model(c,L,t,time,female,colour,angle,mirror,full,win=0,settle=0,inspect
 
  for(let s of [-1,1]){
   let x=cx+s*32,y=cy+1
-  let brow=cy-24-(L===':how'?8*raise:0)-(session&&session.kind===3&&L==='^'&&!attentive?6:0)-(attentive?5+2*breath:0)-5*Math.sin(t*Math.PI)-(cheerful?3:0)-(db.mood===2?6:0)
-  chain([[x-s*15,brow+(concern?-6:1),78],[x,brow-3,75],[x+s*14,brow+2,66]],3.1,shadow)
+  let brow=cy-24+(expression==='wh'?10:expression==='yn'?-7:0)*raise-(L===':how'?8*raise:0)-(session&&session.kind===3&&L==='^'&&!attentive?6:0)-(attentive?5+2*breath:0)-5*Math.sin(t*Math.PI)-(cheerful?3:0)-(db.mood===2?6:0)
+  chain([[x-s*15,brow+(expression==='wh'?5:concern?-6:1),78],[x,brow-3,75],[x+s*14,brow+2,66]],3.1,shadow)
   if(blink||win&&win<.7)arc(x,y+5,84,14,7,3.22,6.20,2.3,shadow)
   else{
    ball(x,y-1,73,17,13,7,shadow)

@@ -17,7 +17,8 @@ function lobby(){
  playWord(db.lang==='ASL'?'+':'5')
  const path=record(),today=dailyMission()
  studioPanel(`<small>Live practice · ${db.lang}</small><h1>Take turns</h1>
- ${btn('Sign with AI','startChat()','primary wide')}<p class=note>Chat using your camera or keyboard. Uses browser AI where available, otherwise guided replies.</p>
+ ${btn('Signed conversations','scenePicker()','primary wide')}<p class=note>Meet someone, introduce yourself, order lunch or ask for help.</p>
+ ${btn('Sign with AI','startChat()','wide')}<p class=note>Chat using your camera or keyboard. Uses browser AI where available, otherwise guided replies.</p>
  ${btn("Start a sign conversation","openCall()","primary wide")}<div class=scenario>Today · ${scenes[today.kind]} ${today.done?'✓ +5 ★ earned':today.kind===2?'· Finish round 3 for +5 ★':'· Finish for +5 ★'}</div><p>Choose a scene. Your tutor signs the options. Reply with one hand and hold briefly.</p>
  ${scenes.map((name,i)=>btn('<strong>'+name+'</strong><br>'+['Choose a drink and build your order','Book a trip and find your seat','Copy a growing sequence · best '+(path.ladder||0)][i],'beginLive('+i+')','wide scene')).join('')}
  <h2>Conversation practice</h2><p>Use signs and numbers to complete three turns. Each new conversation earns 1 💎.</p>

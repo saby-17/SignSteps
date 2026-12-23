@@ -4,7 +4,7 @@ function boot(){
  const els={},el=k=>els[k]??={style:{},setAttribute(){},dataset:{},classList:{toggle(){},remove(){},add(){}},addEventListener(){},remove(){},insertAdjacentHTML(){},getContext(){return {createImageData:()=>({data:new Uint8ClampedArray(0)}),clearRect(){},putImageData(){}}},width:0,height:0,scrollIntoView(){},value:''}
  const document={documentElement:{dataset:{}},querySelector:el,querySelectorAll:()=>[],addEventListener(){},body:{classList:{remove(){}},append(){}},createElement(){return {setAttribute(){},remove(){}}}}
  const localStorage={getItem:k=>data.get(k)??null,setItem:(k,v)=>data.set(k,v),removeItem:k=>data.delete(k)}
- const context=vm.createContext({document,localStorage,location:{hash:'',reload(){}},window:el('window'),crypto:require('node:crypto').webcrypto,TextEncoder,btoa,performance,setTimeout:()=>0,clearTimeout,clearInterval,scrollTo(){},requestAnimationFrame(){},cancelAnimationFrame(){}})
+ const context=vm.createContext({document,localStorage,location:{hash:'',reload(){}},window:el('window'),AbortSignal,crypto:require('node:crypto').webcrypto,TextEncoder,btoa,performance,setTimeout:()=>0,clearTimeout,clearInterval,scrollTo(){},requestAnimationFrame(){},cancelAnimationFrame(){}})
  const run=code=>vm.runInContext(code,context)
  run(['data','alphabet','india','course','model','studio','live','conversation','directory','movement','translator','app'].map(x=>fs.readFileSync(x+'.js','utf8')).join('\n'))
  return {el,run}
@@ -144,3 +144,57 @@ for(let set=0;set<6;set++){
 reels.run("reelPage(2,2,true);answerReel(2,{})")
 assert(reels.el('#reelResult').textContent.includes('Help'))
 console.log('All 54 bilingual prompts, sign order and both guessing games passed')
+
+async function testDialogue(){
+ const a=boot(),run=a.run
+ for(const lang of ['ASL','ISL']){
+  run("db.lang='"+lang+"';db.rewards['day:'+localDay()]=true;for(let n=70;n<74;n++)db.rewards[db.lang+':call-'+n]=true")
+  run('scenePicker();challengeMode=true;startChat(3)')
+  assert(run("chat.masked&&!$('#translation').textContent"))
+  run("demoReply('HELP')")
+  assert(run("sequence[0]===':help'&&!chat.turns&&!chat.masked"))
+  run('showTurn()')
+  assert(run("chat.masked&&sequence[0]===':you'"))
+  run("revealTurn();challengeMode=false")
+  assert(run("!chat.masked&&$('#translation').textContent"))
+  const lift=run(`(delta=>{
+   const c={}
+   function hand(open,dy){
+    return Array.from({length:21},(_,i)=>({x:.5,y:.55+(open?.12:0)-dy-(i===4?.2:i>=5?.1+(open?(i-5)%4*.04:0):0)}))
+   }
+   let result
+   for(let i=0;i<5;i++)result=helpLift(c,[hand(true,i*delta),hand(false,i*delta)],480,360,i*80)
+   return result
+  })`)
+  assert.equal(lift(0),0)
+  assert(lift(.023)>.7)
+  for(const [scene,answers] of [['0',['HELLO','FINE','NO']],['1',['Sam','NO','Mira','YES','THANKS']],['2',['YES','NO','YES','YES']],['3',['HELP','EAT','YES','YES']]]){
+   run('startChat('+scene+')')
+   assert(run('Array.isArray(sequence)'))
+   for(const answer of answers){
+    assert(run("sequence.every(k=>model($('#test'),k,.65,100,true,'#00aaaa',0,false,true,0,0,true).flat(3).every(Number.isFinite))"))
+    await run('replyScene('+JSON.stringify(answer)+')')
+   }
+   assert.equal(run('chat.choices.length'),0,scene+' '+run('chat.node'))
+   assert.equal(run('chat.turns'),answers.length)
+  }
+  run("startChat(2);playing=false;movement.result=()=>({label:'YES',confidence:.69});chatFrame([[]],$('#status'),480,360,100)")
+  assert.equal(run("$('#chatInput').value"),'')
+  run("movement.result=()=>({label:'YES',confidence:.8});chatFrame([[]],$('#status'),480,360,200)")
+  assert.equal(run("$('#chatInput').value"),'Yes')
+  await run('sendChat()')
+  assert.equal(run('chat.node'),'finished')
+  run("chat.model={prompt:async()=> 'NO'}")
+  await run("replyScene('not yet')")
+  assert.equal(run('chat.node'),'lunch')
+  await run("replyScene('NO')")
+  assert.equal(run('chat.node'),'bye')
+  run("startChat(1);spellPractice('SAM');playing=false;lessonGuide=()=> 'match';for(let t=0;t<1200;t+=100)spellFrame(chat,[[]],480,360,t,$('#status'))")
+  assert.equal(run("$('#chatInput').value"),'SAM')
+  await run('sendChat()')
+  assert.equal(run("sequence.join('')"),'SAM')
+  run('show(0)')
+ }
+ console.log('Bilingual branching, camera threshold, model selection and name practice passed')
+}
+testDialogue().catch(error=>{console.error(error);process.exitCode=1})

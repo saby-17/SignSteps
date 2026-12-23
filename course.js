@@ -250,7 +250,7 @@ function resumeCourse(){
 }
 function resumeCard(){
  const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
- return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+ return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Signed conversations','scenePicker()','primary')+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
 }
 function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)

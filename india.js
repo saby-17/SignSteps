@@ -118,6 +118,12 @@ function reelHands(code,t){
   }
   function local([a,b,c]){
    let v=b*cos(pitch)+c*sin(pitch),w=c*cos(pitch)-b*sin(pitch)
+   if(code===':aslHow'){
+    // Roll both curved hands about the forearm axis.
+    const rollAngle=Math.PI*(go-.5)
+    const depth=w*cos(rollAngle)-a*sin(rollAngle)
+    a=a*cos(rollAngle)+w*sin(rollAngle);w=depth
+   }
    let u=a*cos(yaw)+w*sin(yaw)
    return [side*(u*cos(roll)-v*sin(roll))*scale,(u*sin(roll)+v*cos(roll))*scale,(w*cos(yaw)-a*sin(yaw))*scale]
   }
@@ -126,6 +132,13 @@ function reelHands(code,t){
   hands.push({p,scale,wrist,rot:q=>local(q).map((v,i)=>v+wrist[i])})
  }
  switch(code){
+ // Conversation-only poses. ASL and ISL use different forms of HOW, NAME and FINISH.
+ case ':you':add(1,'Z',287+17*go,290,0,.1,1.08+.33*go,140+66*go);break
+ case ':my':add(1,'B',250+20*go,333,Math.PI,1.29,0,131-40*go);break
+ case ':aslHow':for(let s of [1,-1])add(s,'C',348-s*77,295,1.62,1.5,0,152);break
+ case ':aslName':add(1,'U',257,275-27*(1-cos(go*4*Math.PI))/2,1.42,1.88,0,156);add(-1,'U',414,306,1.42,1.04,0,141);break
+ case ':aslFinish':for(let s of [1,-1])add(s,'spread',348-s*80,309,Math.PI*(1-go),-.17);break
+ case ':aslFine':add(1,'spread',344-12*sin(go*Math.PI),293,1.38,.85,0,112,4);break
  case ':welcome':for(let s of [1,-1])add(s,'B',348-s*(93-40*go),302+16*s-26*go,0,.14,-1.25+.38*go,204-95*go+s*25);break
  case ':night':add(1,'C',218,376-165*go,2.45,.22);break
  case ':help':add(1,'S',320,321-84*go,0,-.4);add(-1,'B',398,334-84*go,-1.57,1.57,0);break

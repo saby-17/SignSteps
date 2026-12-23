@@ -4,7 +4,7 @@ function swap(i){db.avatar=i;save();$('.avatars').outerHTML=roster();renderKey='
  if(view===5&&live?.kind===3)historyLines()}
 function studioPanel(body,tag){
  handDetail=false;stop();cancelAnimationFrame(filmFrame);celebrate=0;renderKey=''
- main.innerHTML=`<section id=studio><div class=room><div class=bar><span class=badge>${db.lang} · ${tag}</span>${roster()}</div><div id=signTitle hidden></div><canvas id=film width=840 height=560 role=img aria-label="Animated fingerspelling tutor"></canvas><div class=palmGuide id=palmGuide></div><div id=cue hidden></div><input type=range id=seek min=0 max=1000 value=0 aria-label="Animation timeline"><div class=controls>${btn('Pause','pauseFilm()')}${btn('½ speed','toggleFilm(1)')}${btn('Side view','toggleFilm(2)')}${btn('Left hand','toggleFilm(3)')}${btn('Zoom','toggleFilm(4)')}${view===0||view===6||view===2||view===3?btn('Hold pose','holdPose()')+btn('Hand close-up','focusHands(this)','detailButton'):''}${view!==1?btn('🔊 Listen','voice(label(sequence),true)'):''}</div></div><div class=guide>${body}</div></section><div id=below></div>`
+ main.innerHTML=`<section id=studio><div class=room><div class=bar><span class=badge>${db.lang} · ${tag}</span>${roster()}</div><div id=signTitle hidden></div><canvas id=film width=840 height=560 role=img aria-label="Animated fingerspelling tutor"></canvas><div class=palmGuide id=palmGuide></div><div id=cue hidden></div><input type=range id=seek min=0 max=1000 value=0 aria-label="Animation timeline"><div class=controls>${btn('Pause','pauseFilm()')}${btn('½ speed','toggleFilm(1)')}${btn('Side view','toggleFilm(2)')}${btn('Left hand','toggleFilm(3)')}${btn('Zoom','toggleFilm(4)')}${view===0||view===6||view===2||view===3?btn('Hold pose','holdPose()')+btn('Hand close-up','focusHands(this)','detailButton'):''}${view!==1?btn('🔊 Listen','voice(Array.isArray(sequence)?chat?.line:label(sequence),true)'):''}</div></div><div class=guide>${body}</div></section><div id=below></div>`
  placeCamera()
  const mobile=typeof matchMedia==='function'&&matchMedia('(max-width: 640px)').matches
  if(mobile||pinned){$('#film').width=mobile?600:720;$('#film').height=mobile?400:480}
@@ -21,8 +21,10 @@ function studioPanel(body,tag){
   let phase=repeat&&pos<1?(2*pos)%1:pos
   let n=Math.min(sequence.length-.000001,phase*sequence.length);current=Math.floor(n)
   let q=n-current,L=sequence[current]||'A',t=repeat?Math.min(1,q*1.35):sequence.length>1?Math.min(1,.2+q*1.21):pos
+  if(Array.isArray(sequence))t=Math.min(1,q*1.13)
   if(handDetail)t=1
   let settle=handDetail?0:repeat?Math.max(0,1-q/.17,(q-.81)/.19):0
+  if(Array.isArray(sequence))settle=Math.max(0,(q-.88)/.12)
   if(pos===1&&repeat&&!handDetail)settle=1
   if(repeat||$('#hold')){
    const title=$('#signTitle'),cue=$('#cue'),line=explanation(L)[t<.3?0:t<.64?1:2]
@@ -34,9 +36,10 @@ function studioPanel(body,tag){
   document.querySelectorAll('#studio .point').forEach((el,i)=>el.classList.toggle('on',i===(t<.3?0:t<.64?1:2)))
   document.querySelectorAll('.tiles span').forEach((el,i)=>el.classList.toggle('on',i===current))
   if(view===7){
-   document.querySelectorAll('#trWords button').forEach((b,i)=>b.classList.toggle('active',current>=trPlan[i].start&&current<trPlan[i].start+trPlan[i].code.length))
+   document.querySelectorAll('#trWords button').forEach((b,i)=>b.classList.toggle('active',current>=trPlan[i].start&&current<trPlan[i].start+(Array.isArray(sequence)?1:trPlan[i].code.length)))
    $('#signTitle').hidden=false
-   if($('#signTitle').textContent!==label(L))$('#signTitle').textContent=label(L)
+   const shown=chat?.masked?'Sign '+(current+1)+' / '+sequence.length:Array.isArray(sequence)?signTitle(L):label(L)
+   if($('#signTitle').textContent!==shown)$('#signTitle').textContent=shown
   }
   if(view===5)updateLive()
   let win=celebrate?Math.min(1,(now-celebrate)/1150):0

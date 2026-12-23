@@ -66,3 +66,11 @@ The six sets include 18 experimental tutor animations, 9 SignSetu prompts, 9 sig
 Open the public site with ?install=1 or use Install SignSteps on Learn. This progressive web app starts in standalone mode. Use the same browser and site address as your existing save. Back up progress from Resources before changing browsers or devices. Installed web apps can have separate storage.
 
 Serve the site at HTTPS or localhost. After the first successful setup, core lessons, local avatar demos and quizzes work offline. External videos, online services and camera recognition assets need internet. The service worker caches only listed static assets. Increment the cache version in sw.js whenever the offline bundle changes. Test with node pwa.cjs.
+
+### Signed conversations
+
+Open `/#conversation` or choose Signed conversations in Learn or Live play. Four branching scenarios per language offer demonstrations, Hindi and English captions, and optional caption-free challenges. Replay a sign from its button, or use Show my reply before answering. First completions are tracked per language on this device. They do not unlock course chapters.
+
+The browser language model, when enabled and available, maps typed replies to allowed choices. The fallback uses guided branches. Camera matching uses local landmark heuristics for selected replies and guided fingerspelling. HELP looks for a coordinated lift. It cannot verify palm contact or sentence grammar. No video is sent to the language model.
+
+Animation references include Lifeprint (ASL HOW and NAME) and Talking Hands (ISL conversation examples). The tutor uses selected key signs and experimental poses. The new sequences and expressions still need fluent signer review before use as assessed lessons.

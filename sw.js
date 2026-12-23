@@ -1,5 +1,5 @@
 // Bump when the offline lesson bundle changes. Never cache camera data or remote embeds.
-const prefix='signsteps-shell-', cacheName=prefix+'1'
+const prefix='signsteps-shell-', cacheName=prefix+'2'
 const base=new URL('./',self.location.href)
 const files=['index.html','studio.css','manifest.webmanifest','icon-192.png','icon-180.png','icon-512.png',
  'app.js','alphabet.js','india.js','data.js','course.js','model.js','studio.js','directory.js',

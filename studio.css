@@ -306,3 +306,15 @@ html[data-installed=yes] .installLink,#installNow[hidden]{display:none!important
  .installLink{display:none!important}
  @media(max-width:899px){header{padding-bottom:calc(5px + env(safe-area-inset-bottom))}body{padding-bottom:calc(88px + env(safe-area-inset-bottom))}}
 }
+
+.scenePicker .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin:18px 0}
+.scenePicker .scene{text-align:left;line-height:2;margin:0;padding:18px}
+.scenePicker .scene:hover{border-color:var(--green)}
+.challenge{display:flex;align-items:center;gap:12px;color:var(--blue);cursor:pointer}
+.challenge input,#sceneEntry input[type=checkbox]{width:20px;height:20px;accent-color:var(--green)}
+#previewAnswers small{flex-basis:100%;color:var(--blue)}
+#previewAnswers button{color:var(--blue);font-size:12px}
+#replyOptions button{color:var(--green)}
+#sceneEntry #chatForm{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+#sceneHint{color:var(--gold)}
+#translation[lang=hi]{font-size:18px;margin:8px 0}

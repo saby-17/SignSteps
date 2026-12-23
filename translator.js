@@ -109,7 +109,7 @@ function readPose(hand,w,h){
 }
 
 function translateFrame(hands,w,h,msg,now=performance.now()){
- if(chatFrame(hands,msg))return
+ if(chatFrame(hands,msg,w,h,now))return
  const s=trState,bar=$('#trMeter')
  function say(text,status='info',value=0){
   if(msg.textContent!==text)msg.textContent=text
@@ -236,6 +236,7 @@ function translatorLoop(id,v,ctx,msg,mask){
   if(id!==token)return
   if(next!==undefined)anchor=next
   const ratio=Math.min(480/v.videoWidth,360/v.videoHeight),w=v.videoWidth*ratio,h=v.videoHeight*ratio
+  if(chat)chat.face=time-anchor?.at<720?anchor:null
   if(trMode!=='Numbers')movement.push(points.length===1?points[0]:null,time,side,w/h,time-anchor?.at<720?anchor:null)
   trState.faceSeen=time-anchor?.at<720
   trState.noFace=engine.noFace
