@@ -147,7 +147,9 @@ function mapPage(){
  ${bonus?'<div class="step extra s'+(j+1)+'"><button class="node '+(!done?'locked':'open')+'" '+(!done?'disabled':'onclick="'+(chest?'claim('+i+')':'chapter='+i+';mode=\'read\';show(1)')+'"')+' aria-label="'+(chest?'Reward chest':'Practice')+'">'+(chest?p.chests?.[i]?'✓':'🎁':'↻')+'</button><div>'+(chest?p.chests?.[i]?'Collected':'Chest · 10 gems':'Practice')+'</div></div>':''}`
  }).join('')}</div></section>`
  }).join('')
- main.innerHTML=`<div class=dashboard><div><button class="installLink installHome" onclick="installHelp()"><img src="./icon-192.png" alt="" width="32" height="32">Install SignSteps <span aria-hidden="true">↓</span></button>${resumeCard()}${path}</div><aside><button class="wide startPreview" onclick="toggleDock()">Start camera · Live mirror</button><div class=chips><span title="Experience">⚡ ${xp()} · L${1+Math.floor(xp()/100)}</span><span title="Day streak">🔥 ${db.streak}</span><span title="Gems">💎 ${diamonds()}</span><span title="Hearts">♥ ${db.hearts}</span></div>
+ main.innerHTML=`<div class="courseBar"><div class=chips><span title="Experience">⚡ ${xp()} XP · L${1+Math.floor(xp()/100)}</span><span title="Day streak">🔥 ${db.streak}d</span><span title="Gems">💎 ${diamonds()}</span><span title="Hearts">♥ ${db.hearts}</span></div><button class="installLink installHome" onclick="installHelp()" aria-label="Install SignSteps">↓ Install<span> SignSteps</span></button></div>
+ <div class=dashboard><div>${resumeCard()}${path}</div><aside><button class="wide startPreview" onclick="toggleDock()">Start camera · Live mirror</button>
+ <div class="card chatLaunch"><small>Conversation practice</small><h2>Talk with ${callName()}</h2><p>Watch a question, then sign your reply.</p>${btn('Signed conversations →','scenePicker()','primary wide')}<div class=buttons>${btn('Conversation chapters','openPacks()')}${btn('Sign with AI','startChat()')}</div>${db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):''}</div>
  <div class=card><div class=bar><h2>Live play</h2><small>★ ${stars}</small></div><div class=scenes>${scenes.map((s,i)=>btn('<span>'+['☕','🎟️','🧠'][i]+'</span>'+s,'show(5);beginLive('+i+')')).join('')}</div>${btn('Live play →','show(5)','primary wide')}${btn('Sign together','openCall()','wide')}</div>
  ${rewardCard()}<div class=card><h2>Daily quests</h2><strong>🎯 ${scenes[today.kind]}</strong><p>${today.done?'✓ Complete · 5 bonus stars':today.kind===2?'Finish round 3 for 5 bonus stars.':'Finish this scene for 5 bonus stars.'}</p><progress max=1 value=${+today.done}></progress><p>${stars} live stars earned</p></div>
  <div class=card><h2>${count<3?'🔒':'🏆'} Leaderboards</h2><p>${count<3?'Clear '+(3-count)+' more chapter'+(count===2?'':'s')+' to unlock.':'Unlocked · Rankings coming soon.'}</p><progress max=3 value=${Math.min(3,count)}></progress></div>
@@ -248,9 +250,36 @@ function resumeCourse(){
  if(x)return enter(i,x)
  chapter=i;mode='read';show(1)
 }
+// The mountain scene is decorative. All progress and navigation are HTML.
+function summitArt(trophy=false){
+ const trees=[[24,235,.54],[80,242,.8],[116,242,.44],[230,188,.44],[242,194,.31],[419,176,.4],[444,195,.6],[477,194,.82],[491,203,.48],[395,282,.8],[423,282,.5],[464,290,1.3],[506,274,.91],[171,286,.7]]
+ return `<svg class="summitArt" viewBox="0 0 510 280" aria-hidden="true" focusable="false">
+ <circle cx="354" cy="118" r="111" fill="var(--haze)" opacity=".12"/><circle cx="354" cy="118" r="90" fill="var(--haze)" opacity=".17"/><circle cx="354" cy="118" r="74" fill="var(--sun)"/>
+ <g fill="var(--shine)">${[[180,58],[268,23],[444,51],[132,126],[249,89],[478,109]].map(([x,y],i)=>'<path class="skySpark" style="animation-delay:-'+i*.7+'s" transform="translate('+x+' '+y+')" d="M0-8Q1-1 7 0Q1 1 0 8Q-1 1-7 0Q-1-1 0-8"/>').join('')}</g>
+ <g fill="var(--mist)" opacity=".8" class="mist"><path d="M97 93q1-12 19-12a21 21 0 0 1 41-1q20-6 25 8q21-1 21 5Z"/><path d="M395 86q3-12 19-11q9-28 33-10q16-9 24 10q20-3 21 11Z"/></g>
+ <path fill="var(--far)" d="M0 211 159 144 210 93 264 146 290 127 343 175 438 100 510 148V280H0Z"/>
+ <path fill="var(--mist)" d="m180 124 30-31 31 30-20-9-8 7-8-9Zm235-6 23-18 28 19-23-7-7 5-6-6Z"/>
+ <path fill="var(--mid)" d="M0 244 123 167 184 182 237 140 295 168 359 130 408 167 510 128V280H0Z"/>
+ <path fill="var(--pine)" d="M0 248Q198 205 259 174L345 115Q380 114 426 172L510 188V280H0Z"/>
+ <path fill="var(--meadow)" d="M31 280Q81 224 212 205Q256 201 285 172Q302 148 314 134T363 116Q413 152 396 181Q367 202 330 225L392 280Z"/>
+ <path fill="var(--trailGold)" d="M119 280Q162 238 293 221C403 203 222 183 318 152Q369 132 352 116Q390 136 326 160C249 187 460 196 309 236Q245 251 228 280Z"/>
+ <path fill="var(--forest)" d="M0 264Q66 218 179 249L241 280H0ZM250 280Q360 211 510 210V280Z"/>
+ ${trees.map(([x,y,s])=>'<path fill="var(--forest)" transform="translate('+x+' '+y+') scale('+s+')" d="M0-98 -19-55 -11-55 -26-31 -16-31 -33-5 -4-5 -4 3 4 3 4-5 33-5 16-31 26-31 11-55 19-55Z"/>').join('')}
+ ${trophy?'<g class="cup"><path fill="none" stroke="var(--bronze)" stroke-width="8" d="M331 53H301Q302 88 345 88M376 53H407Q405 88 364 88"/><path fill="var(--bronze)" d="M346 83h16v25h20v10h-56v-10h20Z"/><path fill="var(--medal)" d="M321 42H387Q386 97 354 97T321 42"/><path fill="var(--bronze)" d="m354 50 6 12 14 2-10 10 2 13-12-7-12 7 2-13-10-10 14-2Z"/></g>':'<path stroke="var(--forest)" stroke-width="5" stroke-linecap="round" d="M350 119V36"/><path fill="var(--coral)" d="M353 39Q370 30 385 40T421 41L411 60 421 77Q402 86 385 76T353 75Z"/><path fill="var(--shine)" d="m374 45 4 8 9 2-7 6 1 9-8-4-8 3 2-9-6-7 9-1Z"/>'}
+ </svg>`
+}
+function dailyLaunch(){
+ const ready=recallData().days[localDay()]?.daily
+ return '<button class="fiveLaunch" onclick="reviewHub();startDrill(\'daily\')"><span class="fiveBadge" aria-hidden="true">'+(ready?'✓':'5')+'</span><span><strong>Daily Five</strong><span>'+(ready?'Completed today · play again':'Read 5 signs from your tutor')+'</span></span><b aria-hidden="true">→</b></button>'
+}
 function resumeCard(){
  const {i,x}=continuation(),a=stats(i),has=Object.keys(record().scores).length||record().cursor||xp()
- return '<section class="panel resume">'+practiceRing(a)+'<small>'+db.lang+' · Chapter '+(i+1)+' of '+chapters().length+'</small><h2>'+chapters()[i][0]+'</h2><p>'+a.n+' / '+a.size+' signs practised · '+(record().scores[i]!=null?'Best test '+a.score+'/5':'Test pending')+'</p>'+btn((has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →','resumeCourse()','primary wide')+(db.lang==='ISL'?btn('▶ Sign reels · 54 prompts','reelPage()','wide reelLaunch'):'')+'<div class=buttons>'+btn('Review studio · '+reviewSets().due.length+' due','reviewHub()')+btn('Signed conversations','scenePicker()','primary')+btn('Conversation chapters','openPacks()')+btn('Sign with AI','startChat()')+'</div></section>'
+ const cta=(has?'Continue':'Begin')+' · '+(x!=null?(i===1?'Number ':'')+label(x):'Chapter test')+' →'
+ const due=reviewSets().due.length,cleared=chapters().filter((_,n)=>unlock(n)&&stats(n).clear).length
+ return `<section class="summit"><div class="summitCopy"><small>${db.lang} · Chapter ${i+1} of ${chapters().length}</small><h1>${chapters()[i][0]}</h1><div class="lessonTrack"><progress aria-label="Signs practised" value="${a.n}" max="${a.size}"></progress><p>${a.n} / ${a.size} signs practised${record().scores[i]!=null?' · Best test '+a.score+'/5':''}</p></div>${btn(esc(cta),'resumeCourse()','primary')}</div>${summitArt()}</section>
+ <div class="launchGrid">${dailyLaunch()}<button class="fiveLaunch" onclick="reviewHub()"><span class="fiveBadge" aria-hidden="true">↻</span><span><strong>Review studio</strong><span>${due?due+' due for review':'Saved signs & stats'}</span></span><b aria-hidden="true">→</b></button></div>
+ <div class="compactChat">${btn("Signed conversations","scenePicker()")}${db.lang==="ISL"?btn("▶ Sign reels","reelPage()"):btn("Sign with AI","startChat()")}</div>
+ <div class="pathTitle"><h2>Learning path</h2><small><span class=practiceRing aria-hidden="true" style="--portion:${cleared/chapters().length*100}%"></span>${cleared} / ${chapters().length} cleared</small></div>`
 }
 function openPacks(){
  stop();cancelAnimationFrame(filmFrame);scrollTo(0,0)
@@ -274,10 +303,6 @@ function saveScore(){
  save()
 }
 
-function practiceRing(a){
- const n=Math.round(a.n*100/a.size)
- return '<div class=practiceRing aria-label="'+n+' percent practised"><svg viewBox="0 0 80 80" aria-hidden=true><circle cx=40 cy=40 r=34/><circle pathLength=100 stroke-dasharray="'+n+' 100" cx=40 cy=40 r=34/></svg><strong>'+n+'%</strong></div>'
-}
 function lockIcon(){
  return '<svg aria-hidden=true width=24 height=27 viewBox="0 0 24 27"><path d="M6 12V8a6 6 0 0 1 12 0v4" fill="none" stroke="currentColor" stroke-width="3.5"/><rect x=2 y=11 width=20 height=15 rx=4 fill="currentColor"/><path d="M12 17v3" stroke="var(--line)" stroke-width="4" stroke-linecap="round"/></svg>'
 }
